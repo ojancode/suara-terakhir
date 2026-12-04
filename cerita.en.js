@@ -944,7 +944,7 @@ async function ending(){
   if (lb) lb.sent.then(t => { const put = () => { const e = $("myScoreSt"); e ? e.textContent = t : setTimeout(put, 300); }; put(); });
   await card({ vo:`akhir_${key}`, voFrom:1, btn:"Play Again", parts:[
     {tag:"h2", text:E.kicker}, {tag:"h1", text:E.title}, {tag:"p", cls:"story", text:E.p1}, {tag:"p", cls:"story", text:E.p2}],
-    after: metersHTML() + summary + board + statsHTML(ALL, "Typing stats for the whole game") + saran });
+    after: metersHTML() + summary + board + endExtrasHTML(key, lb) + statsHTML(ALL, "Typing stats for the whole game") + saran });
   location.reload();
 }
 

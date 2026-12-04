@@ -573,6 +573,21 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 }
 @media (prefers-reduced-motion:reduce){#title .cv-breathe,#title .cv-laugh,#title .cv-sleepy,#title .live .dot,#title .cv-rule{animation:none}}
 #title .ticker{position:fixed}
+/* endings found + chapter select, under the start buttons */
+#title .replay{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:12px;font:500 13px/1.4 var(--cv-sans);color:#dce1e8}
+#title .replay #foundCount{flex-basis:100%;text-align:center;color:var(--cv-gold);font-weight:600}
+#title .replay select{min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid rgba(246,242,233,.28);background:rgba(10,13,18,.85);color:#f6f2e9;font:500 13px/1 var(--cv-sans)}
+#title .replay select:focus-visible{outline:2px solid var(--cv-gold);outline-offset:2px}
+#title .replay small{flex-basis:100%;text-align:center;font-size:12px;color:#aab1bc}
+#restoreBox p{font:500 15px/1.5 Inter,sans-serif;color:var(--ink2)}
+/* ending card: endings found so far + share */
+.gallery{width:min(580px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.gallery ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.gallery li{padding:6px 12px;border-radius:4px;border:1px solid var(--line2);font:500 13px/1.3 Inter,sans-serif;color:var(--ink)}
+.gallery li.now{border-color:var(--accent);color:var(--accent)}
+.gallery li.locked{color:#6b7080;border-style:dashed;letter-spacing:.12em}
+.gallery .share{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}
+.gallery .share span{font:400 12.5px/1.4 Inter,sans-serif;color:var(--muted)}
 
 /* ---- name: member ID card ---- */
 .idcard{width:min(560px,100%);border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#f4ecd9,#e6d8b6);color:#22201a;box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:left;animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards}
@@ -916,6 +931,8 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
       <label class="mode"><input class="sr-only" type="radio" name="mode" value="sulit"><span class="k">3</span><b>Sulit</b><small>Jawaban menjebak, waktu lebih ketat.</small></label>
     </div></div>
     <div class="starts"><button id="startBtn" class="cta">Mulai Bermain <kbd>Enter</kbd></button><button id="contBtn" class="cta ghost hidden"></button><button id="boardBtn" class="cta ghost">Papan Skor</button></div>
+    <!-- after the first ending: endings found and a chapter select (filled in by the script) -->
+    <div id="replayRow" class="replay hidden"><span id="foundCount"></span><label for="babSel" id="babLbl">Mulai dari</label><select id="babSel"></select><small id="babNote" class="hidden"></small></div>
   </div>
   <p class="credit">Prolog, 6 bab, dan satu bab tersembunyi · Musik: Kevin MacLeod (incompetech.com), lisensi CC BY 4.0</p>
   <div class="ticker" aria-hidden="true"><span class="tag">BERITA TERKINI</span><div class="track"><div class="run" id="tickerRun"></div></div></div>
@@ -972,6 +989,8 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
     </div>
   </div>
 </div>
+<!-- shown while a mid-chapter checkpoint is replayed (see RP) -->
+<div class="overlay hidden" id="restoreBox" role="status" aria-live="polite"><p id="restoreText">Memulihkan progres…</p></div>
 
 <script>
 // Language: Indonesian by default, English when picked on the title screen (stored in localStorage).
@@ -1532,13 +1551,31 @@ function talk(node){
 // =====================================================================
 // ev: evidence keys (see EVIDENCE), promises: ids of promises not yet kept (see PROMISES),
 // safe: how often the player chose a safe / compromise answer (unlocks the hidden ending), sold: accepted Darsono's offer
-const S = { done:new Set(), trust:50, elite:0, cps:3, relaxed:false, mode:"normal", ev:new Set(), promises:[], safe:0, sold:false, flags:{}, allies:0,
+const S = { from:1, done:new Set(), trust:50, elite:0, cps:3, relaxed:false, mode:"normal", ev:new Set(), promises:[], safe:0, sold:false, flags:{}, allies:0,
             typed:"", targets:[], tags:[], onSubmit:null, timer:null, skip:false, typing:false,
             name:"", first:"", sapa:"L" };
-const wait = ms => new Promise(r => setTimeout(r, ms));
+// ---- mid-chapter checkpoint ----
+// The save holds the chapter-start state plus a log of every card choice and answer since then.
+// Continuing restores the chapter-start state and replays the log instantly (no typing, no waits, no voice),
+// so branches that read the meters and the shuffled answer order come out exactly as the player left them.
+const RP = { base:null, log:[], queue:[] };
+const replaying = () => RP.queue.length > 0;
+function replayStop(){ RP.queue = []; $("restoreBox").classList.add("hidden"); }
+// the next logged step if it is of this kind; anything unexpected (other language, edited save) ends the replay
+// and the chapter simply goes on live from there
+function replayNext(kind){
+  const e = RP.queue[0];
+  if (!e || e.k !== kind){ replayStop(); return null; }
+  RP.queue.shift();
+  if (!RP.queue.length) replayStop();
+  return e;
+}
+function logStep(e){ RP.log.push(e); writeSave(); }
+const wait = ms => replaying() ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 
 // Types text into node. With a voice duration, the speed follows the recording.
 async function typeOut(node, text, {cps = 32, vol = .5, dur = null, blip = null, keys = false} = {}){
+  if (replaying()){ node.textContent = text; return; }
   const rate = dur ? text.length / Math.max(.5, dur * .9) : cps;
   node.classList.add("caret");
   for (let i = 0; i < text.length; i++){
@@ -1562,7 +1599,7 @@ async function say(who, text, node, {vo = null, folder = "narator"} = {}){
   $("bubble").classList.add("show"); talk(node);
   S.typing = true; S.skip = false;
   // only the player's lines can come from a recording; everyone else babbles
-  const dur = player && vo ? await voice(folder, vo) : null;
+  const dur = player && vo && !replaying() ? await voice(folder, vo) : null;
   const blip = dur ? null : player ? () => babble(S.sapa === "L" ? 130 : 230) : blipFor(folder, who);
   await typeOut(sp, text, {cps: blip ? 26 : 38, vol:.3, dur, blip});
   S.typing = false;
@@ -1573,6 +1610,11 @@ async function say(who, text, node, {vo = null, folder = "narator"} = {}){
 // mark: large outlined numeral behind the title (chapter number), purely decorative.
 // alt: label of a second button (Esc); the card then resolves with "alt" instead of undefined.
 function card({parts, after = "", btn, vo, voFrom = 0, mark = "", alt = ""}){
+  if (replaying()){
+    const e = replayNext("card");
+    // the card is never shown, so the actors waiting off their marks (stageWait) walk in here
+    if (e){ stageEnter(); logStep(e); return Promise.resolve(e.v === "alt" ? "alt" : undefined); }
+  }
   return new Promise(async res => {
     const c = $("card"); c.className = "overlay chapter";
     c.innerHTML = `<div class="chap">${mark !== "" ? `<div class="chap-mark" aria-hidden="true">${mark}</div>` : ""}</div>`;
@@ -1596,6 +1638,7 @@ function card({parts, after = "", btn, vo, voFrom = 0, mark = "", alt = ""}){
     let gone = false;
     const go = val => {
       if (gone) return; gone = true;
+      logStep({k:"card", v: val === "alt" ? "alt" : 0});
       c.classList.add("hidden"); document.removeEventListener("keydown", onKey); if (A.vo) release(A.vo); duck(false); stageEnter(); res(val); typer.focus();
     };
     const onKey = e => {
@@ -1617,7 +1660,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && S.typing){ 
 // The published site posts to its own origin; a local copy posts to the Base44 API host.
 const SARAN_URL = (location.hostname.endsWith("base44.app") ? "" : "https://app.base44.com") + "/api/apps/6af09e3738ac86634a51f467/entities/Saran";
 // keys typed in the box must not reach the card's Enter handler, which would restart the game
-$("card").addEventListener("keydown", e => { if (e.target.matches("textarea, #myBoardBtn")) e.stopPropagation(); });
+$("card").addEventListener("keydown", e => { if (e.target.matches("textarea, #myBoardBtn, #shareBtn")) e.stopPropagation(); });
 $("card").addEventListener("submit", async e => {
   if (!e.target.matches(".saran")) return;
   e.preventDefault();
@@ -1916,6 +1959,12 @@ function statsHTML(src = ST, title = ""){
 }
 
 function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
+  if (replaying()){
+    // the logged answer is matched by its text, because the options are shuffled again
+    const e = replayNext("ask"), idx = e && (e.text === null ? null : targets.indexOf(e.text));
+    if (e && idx !== -1){ S.tourNext = null; S.typed = e.typed; logStep(e); return Promise.resolve({idx, acc:e.acc, secs:e.secs}); }
+    replayStop();
+  }
   return new Promise(resolve => {
     S.targets = targets; S.tags = tags; S.typed = ""; typer.value = ""; S.exact = !!exact;
     $("prompt").textContent = prompt || "";
@@ -1953,6 +2002,7 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
         for (let k = 0; k < o.length; k++) if (S.typed[k] === o[k]) ok++;
         acc = ok / Math.max(o.length, S.typed.length);
       }
+      logStep({k:"ask", text: idx === null ? null : targets[idx], typed:S.typed, acc, secs});
       resolve({ idx, acc, secs });
     }
   });
@@ -2194,12 +2244,25 @@ async function chapterEnd(n, ends, next, forceKey, voBase = "bab" + n){
 
 // ---- checkpoint: the game is long, so each chapter start is saved in this browser ----
 const SAVE_KEY = "suara-terakhir-simpanan-2"; // -2: the chapters were renumbered (8 became 6), so old checkpoints no longer fit
+// chapter start: the state is copied (later answers must not change it) and the step log starts empty
 function saveGame(n){
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ n, name:S.name, sapa:S.sapa, mode:S.mode, cps:S.cps, trust:S.trust, elite:S.elite,
-      ev:[...S.ev], promises:S.promises, safe:S.safe, flags:S.flags, all:ALL }));
-  } catch (e) {}
+  RP.base = JSON.parse(JSON.stringify({ n, name:S.name, sapa:S.sapa, mode:S.mode, cps:S.cps, trust:S.trust, elite:S.elite,
+    ev:[...S.ev], promises:S.promises, safe:S.safe, flags:S.flags, sold:S.sold, from:S.from, all:ALL }));
+  RP.log = [];
+  writeSave();
 }
+// after every card and answer; st carries this chapter's typing stats so far
+function writeSave(){
+  if (!RP.base) return;
+  const st = { buckets:ST.buckets };
+  for (const k of ST_KEYS) st[k] = ST[k];
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...RP.base, log:RP.log, st })); } catch (e) {}
+}
+const ST_KEYS = ["keys", "keysOk", "correct", "incorrect", "extra", "missed"];
+const num = v => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const validStep = e => e && (e.k === "card" ? e.v === 0 || e.v === "alt"
+  : e.k === "ask" && (e.text === null || typeof e.text === "string" && e.text.length <= 400)
+    && typeof e.typed === "string" && e.typed.length <= 400 && num(e.acc) && e.acc <= 1 && num(e.secs));
 function loadGame(){
   // the save is user-editable, so it is checked like any other input before it is used or sent to the leaderboard
   try {
@@ -2207,10 +2270,125 @@ function loadGame(){
     const ok = d && Number.isInteger(d.n) && d.n >= 1 && d.n <= CHAPTERS.length
       && typeof d.name === "string" && d.name.length <= 24 && NAME_RE.test(d.name)
       && d.mode in LB_MODE && typeof d.trust === "number" && d.trust >= 0 && d.trust <= 100;
-    return ok ? d : null;
+    if (!ok) return null;
+    // first chapter of this run: chapters before it were skipped, so they do not count toward the leaderboard
+    if (d.from === undefined) d.from = 1; // saves from before the chapter select
+    if (!Number.isInteger(d.from) || d.from < 1 || d.from > d.n) d.from = d.n;
+    // saves from before the step log have none; a bad step cuts the log there, since later steps depend on it
+    const log = Array.isArray(d.log) ? d.log.slice(0, 500) : [];
+    const bad = log.findIndex(e => !validStep(e));
+    d.log = bad < 0 ? log : log.slice(0, bad);
+    const st = d.st;
+    d.st = st && Array.isArray(st.buckets) && st.buckets.length <= 20000 && ST_KEYS.every(k => num(st[k]))
+      && st.buckets.every(b => b && num(b.typed) && num(b.ok) && num(b.err) && num(b.dur)) ? st : null;
+    return d;
   } catch (e) { return null; }
 }
-function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function clearSave(){ RP.base = null; try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+// ---- endings found (remembered in this browser) and the chapter select they unlock ----
+const FOUND_KEY = "suaraTerakhir.akhir";
+const ENDING_ORDER = ["fajar", "wapres", "martir", "serep", "janji", "tenggelam", "kursi"]; // keys of ENDINGS (cerita.js)
+function endingsFound(){
+  try { const o = JSON.parse(localStorage.getItem(FOUND_KEY)); return Array.isArray(o) ? ENDING_ORDER.filter(k => o.includes(k)) : []; }
+  catch (e) { return []; }
+}
+function markEnding(key){
+  const f = endingsFound();
+  if (!f.includes(key)){ f.push(key); try { localStorage.setItem(FOUND_KEY, JSON.stringify(f)); } catch (e) {} }
+  return f;
+}
+// Bab 7 is left out: only the best path reaches it. Keep in step with the chapterStart titles in cerita.js / cerita.en.js.
+const CHAPTER_TITLES = [
+  ["Air Naik", "Rising Water"], ["Bantuan dan Harga", "Aid and Prices"], ["Asap dan Fitnah", "Smoke and Smear"],
+  ["Debat Nasional", "National Debate"], ["Sidang Terbuka", "Open Session"], ["Suara Terakhir", "The Last Voice"]
+];
+(function replayRow(){
+  const found = endingsFound(); if (!found.length) return;
+  $("foundCount").textContent = _t(`Ending ditemukan: ${found.length} dari ${ENDING_ORDER.length}`, `Endings found: ${found.length} of ${ENDING_ORDER.length}`);
+  $("babLbl").textContent = _t("Mulai dari", "Start from");
+  $("babSel").innerHTML = CHAPTER_TITLES.map(([id, en], i) => `<option value="${i + 1}">${i ? _t(`Bab ${i + 1}: ${id}`, `Chapter ${i + 1}: ${en}`) : _t("Awal cerita", "The beginning")}</option>`).join("");
+  $("babNote").textContent = _t("Mulai dari tengah: kepercayaan kembali ke 50, tanpa bukti dan janji, dan skornya tidak masuk papan skor.",
+    "Starting mid-story: trust resets to 50, no evidence or promises, and the score does not go on the leaderboard.");
+  $("babSel").onchange = () => $("babNote").classList.toggle("hidden", $("babSel").value === "1");
+  $("replayRow").classList.remove("hidden");
+})();
+
+// Ending card extras: marks the ending as found, lists all of them (unfound ones stay hidden) and offers a share image.
+// Called from ending() in cerita.js / cerita.en.js after statsReset(), so ALL holds the whole game.
+function endExtrasHTML(key, lb){
+  const found = markEnding(key), { wpm, acc } = typingNums(ALL);
+  S.result = { title:ENDINGS[key].title, skor: lb ? lb.row.skor : null, wpm, acc, trust:S.trust, mode:LB_MODE_NAME[S.mode] };
+  const items = ENDING_ORDER.map(k => found.includes(k)
+    ? `<li${k === key ? ` class="now" aria-current="true"` : ""}>${ENDINGS[k].title}</li>`
+    : `<li class="locked"><span aria-hidden="true">???</span><span class="sr-only">${_t("Belum ditemukan", "Not found yet")}</span></li>`).join("");
+  return `<div class="gallery"><p class="stats-title">${_t(`Ending ditemukan: ${found.length} dari ${ENDING_ORDER.length}`, `Endings found: ${found.length} of ${ENDING_ORDER.length}`)}</p>
+    <ul>${items}</ul>
+    <div class="share"><button type="button" id="shareBtn" class="cta ghost small">${_t("Bagikan hasil", "Share result")}</button><span id="shareSt" role="status"></span></div></div>`;
+}
+// Story-sized (1080x1920) result image, drawn on a canvas with the game's own fonts.
+async function resultImage(){
+  const r = S.result, W = 1080, H = 1920;
+  await Promise.all(["900 150px 'Playfair Display'", "italic 900 150px 'Playfair Display'", "400 90px 'DM Serif Display'",
+    "500 40px 'Plus Jakarta Sans'", "600 90px 'JetBrains Mono'"].map(f => document.fonts.load(f).catch(() => {})));
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a1e29"); bg.addColorStop(1, "#0b0d12");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  const text = (s, y, font, color) => { g.font = font; g.fillStyle = color; g.fillText(s, W / 2, y); };
+  // wraps s to lines no wider than max, centred, starting at y; returns the y after the last line
+  const wrap = (s, y, font, color, max, lh) => {
+    g.font = font; g.fillStyle = color;
+    const lines = []; let cur = "";
+    for (const w of s.split(" ")){ const t = cur ? cur + " " + w : w; if (g.measureText(t).width > max && cur){ lines.push(cur); cur = w; } else cur = t; }
+    lines.push(cur); lines.forEach((l, i) => g.fillText(l, W / 2, y + i * lh));
+    return y + lines.length * lh;
+  };
+  text(_t("Republik Sendaru", "Republic of Sendaru"), 160, "500 34px 'Plus Jakarta Sans', sans-serif", "#8a8f9c");
+  text("Suara", 310, "900 150px 'Playfair Display', Georgia, serif", "#f6f2e9");
+  text("Terakhir", 470, "italic 900 150px 'Playfair Display', Georgia, serif", "#f5b935");
+  g.fillStyle = "#a62b2b"; g.fillRect(W / 2 - 160, 530, 320, 6);
+  let y = wrap(_t(`Akhir cerita ${S.name}`, `How ${S.name}'s story ended`), 650, "500 40px 'Plus Jakarta Sans', sans-serif", "#b5b9c4", 900, 54);
+  y = wrap(r.title, y + 80, "400 96px 'DM Serif Display', Georgia, serif", "#f2c14e", 920, 108);
+  // 2x2 figures
+  const cells = [[r.skor ?? "-", _t("Skor", "Score")], [r.wpm, _t("Kata per menit", "Words per minute")],
+                 [r.acc + "%", _t("Akurasi", "Accuracy")], [r.trust, _t("Kepercayaan rakyat", "Public trust")]];
+  const top = Math.max(y + 50, 960); // the figures, mode and link follow the ending title down
+  g.strokeStyle = "rgba(233,230,223,.16)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(W / 2, top); g.lineTo(W / 2, top + 440); g.moveTo(120, top + 220); g.lineTo(W - 120, top + 220); g.stroke();
+  cells.forEach(([v, l], i) => {
+    const cx = i % 2 ? W * .75 : W * .25, cy = top + (i < 2 ? 0 : 220);
+    g.textAlign = "center";
+    g.font = "600 90px 'JetBrains Mono', monospace"; g.fillStyle = i ? "#e9e6df" : "#f2c14e"; g.fillText(String(v), cx, cy + 120);
+    g.font = "500 32px 'Plus Jakarta Sans', sans-serif"; g.fillStyle = "#8a8f9c"; g.fillText(l, cx, cy + 174);
+  });
+  text(_t(`Mode ${r.mode}`, `${r.mode} mode`), top + 500, "500 36px 'Plus Jakarta Sans', sans-serif", "#b5b9c4");
+  // kept above the bottom ~250 px, which Instagram and WhatsApp Stories cover with their reply bar
+  text(_t("Main gratis di browser", "Play free in your browser"), top + 580, "500 36px 'Plus Jakarta Sans', sans-serif", "#8a8f9c");
+  text("ojancode.github.io/suara-terakhir", top + 636, "600 40px 'JetBrains Mono', monospace", "#e9e6df");
+  return new Promise(res => cv.toBlob(res, "image/png"));
+}
+// Phones open the share sheet (Instagram Story, WhatsApp); elsewhere the image is saved as a file.
+async function shareResult(){
+  if (!S.result) return;
+  const btn = $("shareBtn"), st = $("shareSt");
+  btn.disabled = true; st.textContent = _t("Membuat gambar…", "Making the image…");
+  try {
+    const blob = await resultImage();
+    const file = new File([blob], "suara-terakhir-hasil.png", {type:"image/png"});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      try { await navigator.share({files:[file], text:_t("Coba main Suara Terakhir: https://ojancode.github.io/suara-terakhir/", "Try Suara Terakhir: https://ojancode.github.io/suara-terakhir/")}); st.textContent = ""; }
+      catch (e){ st.textContent = e.name === "AbortError" ? "" : _t("Gagal membagikan. Coba lagi.", "Could not share. Try again."); }
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      st.textContent = _t("Gambar tersimpan. Unggah ke Story atau kirim ke teman.", "Image saved. Post it to your Story or send it to a friend.");
+    }
+  } catch (e){ st.textContent = _t("Gagal membuat gambar.", "Could not make the image."); }
+  btn.disabled = false;
+}
+$("card").addEventListener("click", e => { if (e.target.closest("#shareBtn")) shareResult(); });
 
 // =====================================================================
 // FIRST-RUN TUTORIAL: spotlights one element at a time. Each part is shown once (remembered in localStorage).
@@ -3016,6 +3194,7 @@ $("startBtn").onclick = () => {
   audioInit(); A.ctx.resume(); music("menu");
   S.mode = document.querySelector("input[name=mode]:checked").value;
   S.relaxed = S.mode === "santai";
+  S.from = Math.max(1, Math.min(CHAPTER_TITLES.length, +$("babSel").value || 1)); // chapter select (after the first ending)
   $("title").classList.add("hidden");
   $("nameCard").classList.remove("hidden");
   setTimeout(() => tour("kartu", TOUR_STEPS.kartu).then(() => $("nameInput").focus()), 50);
@@ -3032,10 +3211,10 @@ async function submitName(){
   document.body.classList.remove("menu");
   nameTags();
   setTrust(50);
-  // skipping the Prolog also skips speed calibration: assume ~36 words per minute
-  if ($("skipProlog").checked) S.cps = 3;
+  // skipping the Prolog (or starting at a later chapter) also skips speed calibration: assume ~36 words per minute
+  if ($("skipProlog").checked || S.from > 1) S.cps = 3;
   else { await prolog(); await stageExit(); }
-  await play(1);
+  await play(S.from);
 }
 function nameTags(){ document.querySelectorAll(".p.me .tag").forEach(t => t.textContent = S.first); }
 // plays from chapter n to the end of the story
@@ -3053,8 +3232,12 @@ $("contBtn").onclick = async () => {
   const d = loadGame(); if (!d) return;
   audioInit(); A.ctx.resume();
   Object.assign(S, { name:d.name, first:d.name.split(" ")[0], sapa:d.sapa, mode:d.mode, relaxed:d.mode === "santai", cps:d.cps,
-    ev:new Set(d.ev), done:new Set(Array.from({length:d.n - 1}, (_, i) => i + 1)), promises:d.promises, safe:d.safe, flags:d.flags || {} });
+    ev:new Set(d.ev), from:d.from, done:new Set(Array.from({length:d.n - d.from}, (_, i) => d.from + i)), promises:d.promises, safe:d.safe, flags:d.flags || {}, sold:!!d.sold });
   if (d.all) Object.assign(ALL, d.all); // typing stats of the chapters already played
+  if (d.st){ ST.buckets = d.st.buckets; for (const k of ST_KEYS) ST[k] = d.st[k]; } // this chapter's, up to the checkpoint
+  // the chapter replays instantly up to the last logged step, behind a cover
+  RP.queue = d.log.slice();
+  if (RP.queue.length){ $("restoreText").textContent = _t("Memulihkan progres…", "Restoring progress…"); $("restoreBox").classList.remove("hidden"); }
   setTrust(d.trust); setElite(d.elite); setPromises();
   $("title").classList.add("hidden");
   document.body.classList.remove("menu");
