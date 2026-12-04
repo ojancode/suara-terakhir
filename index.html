@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Suara Terakhir</title>
+<!-- link preview for WhatsApp, Telegram, X, Discord: og:image needs an absolute URL -->
+<meta name="description" content="Gim mengetik tentang keberanian bersuara. Kamu anggota dewan baru, dan setiap kata yang kamu ketik akan diucapkan, dicatat, dan ditagih.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Suara Terakhir">
+<meta property="og:title" content="Suara Terakhir: gim mengetik tentang keberanian bersuara">
+<meta property="og:description" content="Satu suara jujur melawan seluruh gedung. Main gratis di browser, 6 bab dan 7 ending.">
+<meta property="og:url" content="https://ojancode.github.io/suara-terakhir/">
+<meta property="og:image" content="https://ojancode.github.io/suara-terakhir/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Layar judul Suara Terakhir: seorang anggota dewan berdiri di tengah kerumunan politisi beruang">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0f14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="adegan.css">
@@ -975,7 +989,7 @@ if (LANG === "en") document.title = "Suara Terakhir · The Last Voice";
 // AUDIO
 // Music and SFX are synthesized with Web Audio, so the game runs with no files.
 // Drop real files in to override:
-//   audio/bgm/<judul|aula|banjir|akhir_baik|akhir_buruk>.mp3  (looped backsound)
+//   audio/bgm/<judul|aula|banjir|akhir_baik|akhir_buruk>.m4a  (looped backsound, AAC ~96 kbps; the .mp3 masters stay out of the site)
 //   audio/vo/narator/<id>.mp3                                (narrator / pembawa acara)
 //   audio/vo/pemain_l/<id>.mp3 and audio/vo/pemain_p/<id>.mp3 (player voice, male / female)
 // See NASKAH-VO.md for every id and its text.
@@ -1233,9 +1247,9 @@ async function music(name){
   const g = gainN(0); g.connect(A.music); g.gain.linearRampToValueAtTime(1, now() + 2);
   let stopMusic;
   const stopAmb = AMBIENCE[name] ? AMBIENCE[name](g) : () => {};
-  // a location without its own file borrows one of the existing tracks (drop audio/bgm/<name>.mp3 in to override)
-  let url = `audio/bgm/${name}.mp3`;
-  if (!(await hasFile(url)) && BGM_ALIAS[name]) url = `audio/bgm/${BGM_ALIAS[name]}.mp3`;
+  // a location without its own file borrows one of the existing tracks (drop audio/bgm/<name>.m4a in to override)
+  let url = `audio/bgm/${name}.m4a`;
+  if (!(await hasFile(url)) && BGM_ALIAS[name]) url = `audio/bgm/${BGM_ALIAS[name]}.m4a`;
   if (A.curName !== name){ stopAmb(); g.disconnect(); return; } // another track was requested while checking files
   if (await hasFile(url)){
     const el = new Audio(url); el.loop = true;
