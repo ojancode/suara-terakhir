@@ -1689,10 +1689,10 @@ function startRun(){
       if (!d || typeof d.token !== "string") return;
       S.run = d.token;
       // the first chapter may have started before the token arrived
-      if (RP.base){ RP.base.run = d.token; writeSave(); track("bab", {bab:RP.base.n}); }
+      if (RP.base){ RP.base.run = d.token; writeSave(); logProgress("bab", {bab:RP.base.n}); }
     }).catch(() => {});
 }
-function track(ev, extra){
+function logProgress(ev, extra){
   if (!S.run || replaying()) return;
   fetch(API + "/jejak", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json"},
     body:JSON.stringify({token:S.run, ev, mode:S.mode, lang:LANG, ...extra})}).catch(() => {});
@@ -1716,7 +1716,7 @@ const finishedAll = () => [1, 2, 3, 4, 5, 6].every(n => S.done.has(n));
 let lbMine = null; // this run's row, highlighted on the board
 // called from ending(); returns {row, sent: Promise<string status>} or null when the run does not qualify
 function submitScore(akhir){
-  track("akhir", {akhir});
+  logProgress("akhir", {akhir});
   if (!finishedAll()) return null;
   const { wpm, acc } = typingNums(ALL);
   const row = { nama:S.name, kpm:Math.min(200, wpm), akurasi:acc, kepercayaan:S.trust, akhir, mode:S.mode };
@@ -2217,7 +2217,7 @@ function chapterStart(n, title, scene, extra, track){
   stageWait();
   // saved before the cool-down, so continuing a chapter applies it only once
   saveGame(n);
-  if (n) track("bab", {bab:n});
+  if (n) logProgress("bab", {bab:n});
   // the elite cool down a little between chapters
   if (n >= 3) setElite(S.elite - 10);
   if (n >= 2) unlock("eliteBox");
