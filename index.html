@@ -55,7 +55,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
   #hud{gap:8px 12px;padding:8px 12px;flex-wrap:wrap;font-size:12px}
   #hud::after{content:"";flex-basis:100%;order:3}
   #chap{flex:1 1 0}
-  #muteBtn{order:1}#resetBtn{order:2}
+  #muteBtn,#setBtn{order:1}#resetBtn{order:2}
   .hx,#eliteBox{order:4;flex:1 1 0}#promBox{flex:none}
   #hud .hx .meter,#eliteBox .meter{width:auto;flex:1;min-width:28px}
 }
@@ -63,10 +63,10 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #hud button{font-size:12px;min-height:32px;padding:0 12px;border-color:var(--line2);color:var(--ink2);transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
 #hud button:hover{background:var(--raised);border-color:rgba(233,230,223,.28);color:var(--ink)}
 /* speaker icon: waves when on, a cross when muted */
-#hud #muteBtn,#hud #resetBtn{display:inline-flex;align-items:center;justify-content:center;padding:0;width:36px;min-height:36px}
+#hud #muteBtn,#hud #setBtn,#hud #resetBtn{display:inline-flex;align-items:center;justify-content:center;padding:0;width:36px;min-height:36px}
 /* restarting is destructive, so its button stays quieter than mute */
 #hud #resetBtn{border-color:var(--line);color:var(--muted)}
-#resetBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#setBtn svg,#resetBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #muteBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #muteBtn .spk{fill:currentColor}
 #muteBtn .wave,#muteBtn .off{transition:opacity .2s var(--ease),filter .2s var(--ease)}
@@ -654,6 +654,28 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .lb .vl{font:600 18px/1 Inter,sans-serif;color:#1d1b16;font-variant-numeric:tabular-nums;text-align:right}
 .lb .vl small{display:block;font:400 11px/1.4 Inter,sans-serif;color:#6a5f45;margin-top:2px}
 .lb-empty{padding:28px 12px;text-align:center;font:400 14px/1.5 Inter,sans-serif;color:#5e553f}
+/* settings: the same paper panel as the leaderboard */
+#settings{z-index:16;background:rgba(5,6,9,.86)}
+.st-body{overflow:auto;padding:16px 20px 20px;display:grid;gap:20px;border-top:1px solid rgba(34,32,26,.12)}
+.st-body fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}
+.st-body legend{font:600 12px/1.4 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a1f1f;padding:0;margin-bottom:6px}
+.st-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;font:500 14px/1.3 Inter,sans-serif;color:#22201a}
+.st-row input[type=range]{grid-column:1/-1;width:100%;min-height:32px;margin:0;accent-color:#7a1f1f}
+#settings .st-row label{display:block;justify-content:flex-start;color:#22201a;font:500 14px/1.3 Inter,sans-serif}
+#settings label.st-check{justify-content:flex-start;align-items:flex-start;gap:12px;color:#22201a}
+.st-row output{font:600 13px/1 Inter,sans-serif;color:#5e553f;font-variant-numeric:tabular-nums}
+.st-seg{display:flex;border:1px solid rgba(34,32,26,.3);border-radius:6px;overflow:hidden}
+.st-seg button{flex:1;min-height:44px;border:0;border-radius:0;background:transparent;font:500 14px/1 Inter,sans-serif;color:#5e553f}
+.st-seg button+button{border-left:1px solid rgba(34,32,26,.3)}
+.st-seg button[aria-pressed=true]{background:#7a1f1f;color:#f4ecd9;font-weight:600}
+.st-check{display:flex;align-items:flex-start;gap:12px;font:500 14px/1.4 Inter,sans-serif;color:#22201a;cursor:pointer}
+.st-check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#7a1f1f}
+.st-check small{display:block;font:400 12px/1.4 Inter,sans-serif;color:#6a5f45;margin-top:2px}
+#settings .lb :focus-visible{outline:2px solid #7a1f1f;outline-offset:2px}
+.st-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px 16px;border-top:1px solid rgba(34,32,26,.12)}
+.st-foot button{min-height:44px;padding:0 18px;border-radius:4px;font:500 14px/1 Inter,sans-serif}
+#stReset{background:transparent;border:1px solid rgba(34,32,26,.3);color:#5e553f}
+#stDone{background:#7a1f1f;border:0;color:#f4ecd9;font-weight:600}
 /* score block on the ending card */
 .myscore{width:min(580px,100%);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;text-align:left;background:linear-gradient(160deg,#f4ecd9,#e9dcbd);color:#22201a;border-radius:6px;padding:16px 20px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .myscore .lbl{font:500 12px/1.4 Inter,sans-serif;color:#6a5f45}
@@ -786,6 +808,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
   <span class="hx hidden" id="eliteBox"><span class="hl"><span class="long">Tekanan elit</span><span class="short">Elit</span></span><span class="meter elite"><i id="eliteBar"></i></span><b id="eliteNum">0</b></span>
   <span class="hx hidden" id="promBox"><span class="hl"><span class="long">Janji tertunda</span><span class="short">Janji</span></span><b id="promNum">0</b></span>
   <button id="muteBtn" aria-label="Matikan suara" aria-pressed="false" title="Suara"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+  <button id="setBtn" class="hudBtn" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
   <button id="resetBtn" class="hudBtn" aria-label="Ulang dari awal" title="Ulang dari awal"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
 </div>
 
@@ -930,7 +953,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
       <label class="mode"><input class="sr-only" type="radio" name="mode" value="normal" checked><span class="k">2</span><b>Normal</b><small>Tiga jawaban, waktu yang longgar.</small></label>
       <label class="mode"><input class="sr-only" type="radio" name="mode" value="sulit"><span class="k">3</span><b>Sulit</b><small>Jawaban menjebak, waktu lebih ketat.</small></label>
     </div></div>
-    <div class="starts"><button id="startBtn" class="cta">Mulai Bermain <kbd>Enter</kbd></button><button id="contBtn" class="cta ghost hidden"></button><button id="boardBtn" class="cta ghost">Papan Skor</button></div>
+    <div class="starts"><button id="startBtn" class="cta">Mulai Bermain <kbd>Enter</kbd></button><button id="contBtn" class="cta ghost hidden"></button><button id="boardBtn" class="cta ghost">Papan Skor</button><button id="setOpen" class="cta ghost">Pengaturan</button></div>
     <!-- after the first ending: endings found and a chapter select (filled in by the script) -->
     <div id="replayRow" class="replay hidden"><span id="foundCount"></span><label for="babSel" id="babLbl">Mulai dari</label><select id="babSel"></select><small id="babNote" class="hidden"></small></div>
   </div>
@@ -979,6 +1002,14 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
   </div>
 </div>
 
+<div class="overlay hidden" id="settings" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="lb">
+    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="stTitle">Pengaturan</h2><p id="stNote"></p></div>
+      <button type="button" class="lb-x" id="stClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="st-body" id="stBody"></div>
+    <div class="st-foot"><button type="button" id="stReset"></button><button type="button" id="stDone"></button></div>
+  </div>
+</div>
 <div class="overlay hidden" id="confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
   <div class="dialog">
     <h2 id="confirmTitle">Ulang dari awal?</h2>
@@ -1013,7 +1044,25 @@ if (LANG === "en") document.title = "Suara Terakhir · The Last Voice";
 //   audio/vo/pemain_l/<id>.mp3 and audio/vo/pemain_p/<id>.mp3 (player voice, male / female)
 // See NASKAH-VO.md for every id and its text.
 // =====================================================================
-const A = { ctx:null, master:null, music:null, sfx:null, noise:null, on:true, cur:null, curName:null, vo:null };
+// ---------- settings, stored in this browser ----------
+// volumes in percent; speed scales how fast dialogue and cards are typed out; calm forces reduced motion
+// (a device that already asks for reduced motion always gets it, see calm())
+const SET_KEY = "suaraTerakhir.atur";
+const SET_DEF = { music:100, sfx:100, voice:100, speed:1, calm:false };
+const SPEEDS = [.7, 1, 1.6];
+const SET = (() => {
+  const o = { ...SET_DEF };
+  try {
+    const d = JSON.parse(localStorage.getItem(SET_KEY)) || {};
+    for (const k of ["music", "sfx", "voice"]) if (Number.isInteger(d[k]) && d[k] >= 0 && d[k] <= 100) o[k] = d[k];
+    if (SPEEDS.includes(d.speed)) o.speed = d.speed;
+    if (typeof d.calm === "boolean") o.calm = d.calm;
+  } catch (e) {}
+  return o;
+})();
+function saveSet(){ try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {} }
+const vol = k => (SET[k] / 100) ** 2; // squared: the slider feels even to the ear
+const A = { ctx:null, master:null, music:null, sfx:null, voice:null, noise:null, on:true, cur:null, curName:null, vo:null, ducked:false };
 const fileCache = {};
 function hasFile(url){
   // some hosts answer a missing file with their index page (200, text/html), so HTML never counts as the file
@@ -1025,8 +1074,9 @@ function audioInit(){
   if (A.ctx) return;
   const ctx = A.ctx = new (window.AudioContext || window.webkitAudioContext)();
   A.master = ctx.createGain(); A.master.connect(ctx.destination);
-  A.music = ctx.createGain(); A.music.gain.value = .7; A.music.connect(A.master);
-  A.sfx = ctx.createGain(); A.sfx.gain.value = .8; A.sfx.connect(A.master);
+  A.music = ctx.createGain(); A.music.gain.value = .7 * vol("music"); A.music.connect(A.master);
+  A.sfx = ctx.createGain(); A.sfx.gain.value = .8 * vol("sfx"); A.sfx.connect(A.master);
+  A.voice = ctx.createGain(); A.voice.gain.value = vol("voice"); A.voice.connect(A.master); // character babble and recorded lines
   const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   A.noise = buf;
@@ -1061,7 +1111,7 @@ function babble(base, wave = "square", vol = .9){
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .085);
   const [f1, f2] = pick(VOWELS);
   [f1, f2].forEach((f, i) => { const bp = filt("bandpass", f, 3); const bg = gainN(i ? .5 : 1); o.connect(bp).connect(bg).connect(g); });
-  g.connect(A.sfx); o.start(t); o.stop(t + .1);
+  g.connect(A.voice); o.start(t); o.stop(t + .1);
 }
 function applause(sec = 3){
   if (!A.ctx) return;
@@ -1284,9 +1334,16 @@ async function music(name){
 function release(el){ el.pause(); el.removeAttribute("src"); el.load(); }
 function duck(on){
   if (!A.ctx) return;
+  A.ducked = on;
   A.music.gain.cancelScheduledValues(now());
   A.music.gain.setValueAtTime(A.music.gain.value, now());
-  A.music.gain.linearRampToValueAtTime(on ? .25 : .7, now() + .3);
+  A.music.gain.linearRampToValueAtTime((on ? .25 : .7) * vol("music"), now() + .3);
+}
+// after a settings change
+function applyVolumes(){
+  if (!A.ctx) return;
+  const set = (g, v) => { g.gain.cancelScheduledValues(now()); g.gain.setTargetAtTime(v, now(), .05); };
+  set(A.music, (A.ducked ? .25 : .7) * vol("music")); set(A.sfx, .8 * vol("sfx")); set(A.voice, vol("voice"));
 }
 // Babble voice per character folder: base pitch (Hz), oscillator wave, loudness.
 // Triangle sounds softer than square, so it gets a little more gain.
@@ -1325,7 +1382,7 @@ async function voice(folder, id){
   if (!url) return null;
   return new Promise(res => {
     const el = new Audio(url); A.vo = el;
-    A.ctx.createMediaElementSource(el).connect(gainN(VO_VOL[folder] ?? .6)).connect(A.master);
+    A.ctx.createMediaElementSource(el).connect(gainN(VO_VOL[folder] ?? .6)).connect(A.voice);
     el.onloadedmetadata = () => { duck(true); el.play().catch(() => {}); res(el.duration); };
     el.onended = () => { duck(false); release(el); };
     el.onerror = () => res(null);
@@ -1462,7 +1519,7 @@ function setScene(name, extra = ""){ $("scene").className = (name + " " + extra)
 // ---- stage entrance and exit ----
 // Uses inline transitions on the individual translate and opacity properties, so they compose with each figure's
 // inline translateZ()/scale() and never touch the `animation` that .p.talk uses.
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const calm = () => SET.calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const liveStage = () => [...document.querySelectorAll("#world .stage")].find(s => getComputedStyle(s).display !== "none");
 function stageRoles(st){
   const W = $("scene").clientWidth;
@@ -1576,7 +1633,8 @@ const wait = ms => replaying() ? Promise.resolve() : new Promise(r => setTimeout
 // Types text into node. With a voice duration, the speed follows the recording.
 async function typeOut(node, text, {cps = 32, vol = .5, dur = null, blip = null, keys = false} = {}){
   if (replaying()){ node.textContent = text; return; }
-  const rate = dur ? text.length / Math.max(.5, dur * .9) : cps;
+  // a recording sets its own pace; otherwise the text speed setting scales it
+  const rate = dur ? text.length / Math.max(.5, dur * .9) : cps * SET.speed;
   node.classList.add("caret");
   for (let i = 0; i < text.length; i++){
     if (S.skip){ node.textContent = text; break; }
@@ -1584,8 +1642,9 @@ async function typeOut(node, text, {cps = 32, vol = .5, dur = null, blip = null,
     if (blip){ if (i % 2 === 0 && /\p{L}/u.test(text[i])) blip(); } // one syllable every 2 letters
     else if (text[i] !== " ") keys ? keyHit(.8) : click(vol); // keys: one recorded keystroke per letter
     let ms = 1000 / rate;
-    if (!dur && ".,?!:".includes(text[i])) ms += 160;
+    if (!dur && ".,?!:".includes(text[i])) ms += 160 / SET.speed;
     await wait(ms);
+    while (S.paused && !S.skip) await new Promise(r => setTimeout(r, 100)); // settings panel open
   }
   node.classList.remove("caret");
 }
@@ -1815,8 +1874,83 @@ $("lbClose").onclick = closeBoard;
 $("board").addEventListener("click", e => { if (e.target === $("board")) closeBoard(); });
 document.querySelectorAll(".lb-tabs button").forEach(b => b.onclick = () => showBoard(b.dataset.tab));
 $("boardBtn").onclick = openBoard;
+
+// ---------- settings panel ----------
+// "Kurangi animasi" copies every prefers-reduced-motion rule under html.calm, so the stylesheet stays the one source
+(function calmRules(){
+  for (const sh of document.styleSheets){
+    let rules; try { rules = [...sh.cssRules]; } catch (e) { continue; } // cross-origin font sheets cannot be read
+    for (const r of rules){
+      if (!(r instanceof CSSMediaRule) || !/prefers-reduced-motion/.test(r.media.mediaText)) continue;
+      for (const c of r.cssRules) if (c.selectorText)
+        sh.insertRule(c.selectorText.split(",").map(x => "html.calm " + x.trim()).join(",") + "{" + c.style.cssText + "}", sh.cssRules.length);
+    }
+  }
+})();
+const applyCalm = () => document.documentElement.classList.toggle("calm", SET.calm);
+applyCalm();
+function renderSettings(){
+  const deviceCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const range = (k, label) => `<div class="st-row"><label for="st_${k}">${label}</label><output id="st_${k}V" for="st_${k}">${SET[k]}%</output>
+    <input type="range" id="st_${k}" data-k="${k}" min="0" max="100" step="5" value="${SET[k]}"></div>`;
+  const names = [_t("Lambat", "Slow"), "Normal", _t("Cepat", "Fast")];
+  $("stBody").innerHTML = `<fieldset><legend>${_t("Suara", "Sound")}</legend>
+      ${range("music", _t("Musik", "Music"))}${range("sfx", _t("Efek suara", "Sound effects"))}${range("voice", _t("Suara tokoh", "Character voices"))}</fieldset>
+    <fieldset><legend>${_t("Teks", "Text")}</legend>
+      <div class="st-row"><span id="stSpeedL">${_t("Kecepatan teks", "Text speed")}</span></div>
+      <div class="st-seg" role="group" aria-labelledby="stSpeedL">${SPEEDS.map((v, i) => `<button type="button" data-speed="${v}" aria-pressed="${SET.speed === v}">${names[i]}</button>`).join("")}</div></fieldset>
+    <fieldset><legend>${_t("Tampilan", "Display")}</legend>
+      <label class="st-check"><input type="checkbox" id="stCalm"${SET.calm || deviceCalm ? " checked" : ""}${deviceCalm ? " disabled" : ""}><span>${_t("Kurangi animasi", "Reduce motion")}
+        <small>${deviceCalm ? _t("Sudah diatur oleh perangkatmu.", "Already set by your device.") : _t("Menghentikan gerak latar, hujan, dan transisi.", "Stops background movement, rain and transitions.")}</small></span></label></fieldset>`;
+}
+let stBack = null;
+function stKeys(e){
+  if (e.key === "Escape"){ e.preventDefault(); closeSettings(); }
+  if (e.key !== "Tab") e.stopPropagation(); // Enter must not skip dialogue or start the game behind the panel
+}
+function openSettings(){
+  stBack = document.activeElement;
+  S.paused = true;
+  renderSettings();
+  $("settings").classList.remove("hidden");
+  document.addEventListener("keydown", stKeys, true);
+  $("stClose").focus();
+}
+function closeSettings(){
+  $("settings").classList.add("hidden");
+  document.removeEventListener("keydown", stKeys, true);
+  S.paused = false;
+  const back = stBack && stBack !== document.body && stBack.isConnected ? stBack : !$("title").classList.contains("hidden") ? $("setOpen") : typer;
+  back.focus();
+}
+$("stTitle").textContent = _t("Pengaturan", "Settings");
+$("stNote").textContent = _t("Tersimpan di browser ini. Permainan berhenti sejenak selama panel ini terbuka.", "Saved in this browser. The game pauses while this panel is open.");
+$("stClose").setAttribute("aria-label", _t("Tutup pengaturan", "Close settings"));
+$("stReset").textContent = _t("Kembalikan bawaan", "Reset to defaults");
+$("stDone").textContent = _t("Selesai", "Done");
+$("stBody").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  SET[k] = +e.target.value; $(`st_${k}V`).textContent = SET[k] + "%";
+  applyVolumes(); saveSet();
+});
+$("stBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-speed]"); if (!b) return;
+  SET.speed = +b.dataset.speed; saveSet();
+  $("stBody").querySelectorAll("[data-speed]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+$("stBody").addEventListener("change", e => {
+  if (e.target.id !== "stCalm") return;
+  SET.calm = e.target.checked; saveSet(); applyCalm();
+});
+$("stReset").onclick = () => { Object.assign(SET, SET_DEF); saveSet(); applyVolumes(); applyCalm(); renderSettings(); $("stReset").focus(); };
+$("stDone").onclick = closeSettings;
+$("stClose").onclick = closeSettings;
+$("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
+$("setBtn").onclick = openSettings;
+$("setOpen").onclick = openSettings;
 $("card").addEventListener("click", e => { if (e.target.closest("#myBoardBtn")) openBoard(); });
 document.addEventListener("pointerdown", e => {
+  if (e.target.closest("#settings")) return;
   if (S.typing) S.skip = true;
   if (!e.target.closest("button,label,input,textarea,.lb")) typer.focus();
 });
@@ -2028,8 +2162,10 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
     S.start = performance.now(); typer.focus();
     if (timeLimit && !S.relaxed){
       tb.style.visibility = "visible";
-      const end = performance.now() + timeLimit * 1000;
+      let end = performance.now() + timeLimit * 1000;
       S.timer = setInterval(() => {
+        // settings panel open: the clock and the answer's typing time both stand still
+        if (S.paused){ end += 50; S.start += 50; return; }
         const left = (end - performance.now()) / (timeLimit * 1000);
         $("timerBar").style.width = Math.max(0, left * 100) + "%";
         $("timerBar").style.background = left < .25 ? "var(--bad)" : left < .5 ? "var(--accent)" : "var(--ok)";
@@ -2497,7 +2633,7 @@ function tour(id, steps){
       if (had && had !== document.body && had.focus) had.focus({preventScroll:true});
       // short exit animation, then remove (no delay when motion is reduced)
       box.classList.add("out");
-      setTimeout(() => { box.remove(); resolve(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180);
+      setTimeout(() => { box.remove(); resolve(); }, calm() ? 0 : 180);
     }
     const go = () => { if (++i >= steps.length) close(false); else show(); };
     // capture phase: Enter must not also start the game, submit an answer or skip a line
@@ -2589,7 +2725,7 @@ if (LANG === "en"){
     [".mode:nth-child(1) b", "Relaxed"], [".mode:nth-child(1) small", "No time limit. Enjoy the story."],
     [".mode:nth-child(2) small", "Three answers, generous timing."],
     [".mode:nth-child(3) b", "Hard"], [".mode:nth-child(3) small", "Tricky answers, tighter timing."],
-    ["#startBtn", "Start Playing <kbd>Enter</kbd>"], ["#boardBtn", "Leaderboard"],
+    ["#startBtn", "Start Playing <kbd>Enter</kbd>"], ["#boardBtn", "Leaderboard"], ["#setOpen", "Settings"], ["#setBtn", "Settings", "aria-label"], ["#setBtn", "Settings", "title"],
     ["#title .credit", "Prologue, 6 chapters, and one hidden chapter · Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0"],
     ["#title .ticker .tag", "BREAKING NEWS"],
     ["#nameCard .id-head small", "Republic of Sendaru"], ["#idTitle", "House Member ID Card"],
@@ -2598,8 +2734,8 @@ if (LANG === "en"){
     ["#nameCard .seg label:nth-child(1) span", "Sir"], ["#nameCard .seg label:nth-child(2) span", "Ma'am"],
     ["#signLbl", "Signature"], ["#signClear", "Clear"], ["#signHint", "Draw with a mouse, trackpad, or finger"],
     ["#nameHelp", "Start every word of your name with a capital letter."], ["#nameBtn", "Continue <kbd>Enter</kbd>"],
-    [".lb-head small", "Republic of Sendaru · House Notice"], ["#lbTitle", "Leaderboard"],
-    [".lb-head p", "Only members who finished every chapter. One row per name, their best result."],
+    ["#board .lb-head small", "Republic of Sendaru · House Notice"], ["#lbTitle", "Leaderboard"],
+    ["#board .lb-head p", "Only members who finished every chapter. One row per name, their best result."],
     ["#lbClose", "Close leaderboard", "aria-label"], [".lb-tabs", "Ranking type", "aria-label"],
     ["#lbTabSkor", "Final Score"], ["#lbTabKpm", "Fastest"],
     ["#confirmTitle", "Start over?"], ["#confirmText", "Your current progress will be lost."],
@@ -3188,7 +3324,7 @@ const HEADLINES = LANG === "en" ? [
       }
   buildRatCrowd();
   const world = $("cvWorld");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !world) return;
+  if (calm() || !world) return;
   let tx = 0, ty = 0, cx = 0, cy = 0;
   const point = (x, y) => { tx = Math.max(-1, Math.min(1, x / innerWidth * 2 - 1)); ty = Math.max(-1, Math.min(1, y / innerHeight * 2 - 1)); };
   const onMove = e => point(e.clientX, e.clientY);
