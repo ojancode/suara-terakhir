@@ -2,7 +2,7 @@
 
 Gim mengetik tentang keberanian bersuara. Kamu jadi anggota dewan baru di Republik Sendaru, dan setiap kata yang kamu ketik akan diucapkan, dicatat, dan ditagih.
 
-**[Main sekarang di browser](https://ojancode.github.io/suara-terakhir/)**
+**[Main sekarang di browser](https://suaraterakhir.pages.dev/)**
 
 ![Layar judul Suara Terakhir](screenshots/judul.png)
 

@@ -10,8 +10,8 @@
 <meta property="og:site_name" content="Suara Terakhir">
 <meta property="og:title" content="Suara Terakhir: gim mengetik tentang keberanian bersuara">
 <meta property="og:description" content="Satu suara jujur melawan seluruh gedung. Main gratis di browser, 6 bab dan 7 ending.">
-<meta property="og:url" content="https://ojancode.github.io/suara-terakhir/">
-<meta property="og:image" content="https://ojancode.github.io/suara-terakhir/og.jpg">
+<meta property="og:url" content="https://suaraterakhir.pages.dev/">
+<meta property="og:image" content="https://suaraterakhir.pages.dev/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Layar judul Suara Terakhir: seorang anggota dewan berdiri di tengah kerumunan politisi beruang">
@@ -2395,7 +2395,7 @@ async function resultImage(){
   text(_t(`Mode ${r.mode}`, `${r.mode} mode`), top + 500, "500 36px 'Plus Jakarta Sans', sans-serif", "#b5b9c4");
   // kept above the bottom ~250 px, which Instagram and WhatsApp Stories cover with their reply bar
   text(_t("Main gratis di browser", "Play free in your browser"), top + 580, "500 36px 'Plus Jakarta Sans', sans-serif", "#8a8f9c");
-  text("ojancode.github.io/suara-terakhir", top + 636, "600 40px 'JetBrains Mono', monospace", "#e9e6df");
+  text("suaraterakhir.pages.dev", top + 636, "600 40px 'JetBrains Mono', monospace", "#e9e6df");
   return new Promise(res => cv.toBlob(res, "image/png"));
 }
 // Phones open the share sheet (Instagram Story, WhatsApp); elsewhere the image is saved as a file.
@@ -2407,7 +2407,7 @@ async function shareResult(){
     const blob = await resultImage();
     const file = new File([blob], "suara-terakhir-hasil.png", {type:"image/png"});
     if (navigator.canShare && navigator.canShare({files:[file]})){
-      try { await navigator.share({files:[file], text:_t("Coba main Suara Terakhir: https://ojancode.github.io/suara-terakhir/", "Try Suara Terakhir: https://ojancode.github.io/suara-terakhir/")}); st.textContent = ""; }
+      try { await navigator.share({files:[file], text:_t("Coba main Suara Terakhir: https://suaraterakhir.pages.dev/", "Try Suara Terakhir: https://suaraterakhir.pages.dev/")}); st.textContent = ""; }
       catch (e){ st.textContent = e.name === "AbortError" ? "" : _t("Gagal membagikan. Coba lagi.", "Could not share. Try again."); }
     } else {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name;
