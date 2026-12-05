@@ -173,6 +173,13 @@ async function bab2(){
     after: brief("New Forum", "Comment Section", "Residents' comments pop up one by one on your phone. Reply by typing one of the answers. Every reply is read by thousands.",
       ["New meter: Elite Pressure", "New meter: Pending Promises", S.relaxed ? "No time limit" : "Time is still generous"]) });
   await say("Narrator", "Your phone buzzes. The video of your riverside interview has been watched two million times.", null, {vo:"b2_n1"});
+  // Chapter 1 promises: netizens ask first
+  await ingatJanji([
+    ["nama_kayu", "Netizens", "You said you'd name the owner of the logs the next day. It's been two weeks. Where's the name?", {feed:true}],
+    ["tanggul_sebulan", "Netizens", "Levee in one month, right? Two weeks to go. I've marked my calendar.", {feed:true}],
+    ["rumah_warga", "Netizens", "My house washed away. You said every home would be replaced. Where do I report it?", {feed:true}],
+    ["penjara_sawit", "Netizens", "Is the palm oil company in jail yet? Or was that just for the video?", {feed:true}]
+  ]);
   S.rec = true;
   const F = {...FORUMS.sosmed, who:"Netizens", folder:"warga", hero:"heroPk", prompt:"Reply to this comment",
     timeout:{line:"The comment sinks without an answer. Your silence is taken as your answer.", d:-6}};
@@ -219,6 +226,15 @@ async function bab3(){
       ["More nuanced choices", "Elite Pressure matters more", S.relaxed ? "No time limit" : "There is a time limit"], false) });
   berita(["Hotspots: 287 of 312 lie inside PT Cakrawala Sawit Sendaru's concession", "Haze closes 40 schools in West Sendaru", "Clinics full of patients struggling to breathe", "Regent: palm oil investors feed this region"]);
   await say("Nadia · Reporter", "We meet again. This time the water's been swapped for smoke.", $("nadiaA"), {vo:"b4_nadia0", folder:"nadia"});
+  await ingatJanji([
+    ["bansos_besok", "Nadia · Reporter", "The aid you said would arrive the next morning showed up a week later. People at the shelter still remember what you said.", {node:"nadiaA"}],
+    ["tanggul_sebulan", "Nadia · Reporter", "The month is up. There isn't a single sandbag on that riverbank. My editor is asking about your promise.", {node:"nadiaA"}],
+    ["beras_murah", "Nadia · Reporter", "Your clip about rice cheaper than Bram's promise is still going around. People are asking for the numbers.", {node:"nadiaA"}],
+    ["politik_bersih", "Nadia · Reporter", "Your line about clean politics in five years is on posters now. Some cheer it, some are waiting for you to slip.", {node:"nadiaA"}],
+    ["nama_kayu", "Nadia · Reporter", "You said you'd name the owner of the logs. You still haven't, and I'm the one people keep asking.", {node:"nadiaA"}],
+    ["penjara_sawit", "Nadia · Reporter", "The palm oil company you promised to put in jail is burning land again.", {node:"nadiaA"}],
+    ["rumah_warga", "Nadia · Reporter", "The families whose homes washed away are still in tents. They kept the recording of your promise.", {node:"nadiaA"}]
+  ]);
   await say("Ms. Laras", "This week's satellite image of the hotspots: 287 of 312 lie inside the concession of PT Cakrawala Sawit Sendaru. Its shareholders include a Round Table member.", null, {vo:"b4_laras2", folder:"laras"});
   S.ev.add("satelit");
   S.rec = true;
@@ -522,6 +538,17 @@ async function bab4(){
   const data = bab6Data();
   await runForum(data.slice(0, 1), F);
   await say("Rina · Moderator", "Good evening, Sendaru. Tonight we're discussing the revision of the Anti-Corruption Agency Law. Answer time is limited.", $("rina"), {vo:"b6_rina0", folder:"moderator"});
+  // the opponent opens with your unkept promises
+  await ingatJanji([
+    ["beras_murah", "Hendra · Coalition Spokesperson", "Before we talk about corruption, viewers should remember: this member promised rice cheaper than five thousand. Prices are still going up.", {node:"hendra"}],
+    ["politik_bersih", "Hendra · Coalition Spokesperson", "This member promised clean politics within five years. Nice for a poster, but where's the plan?", {node:"hendra"}],
+    ["tanggul_sebulan", "Hendra · Coalition Spokesperson", "This member guaranteed a levee within a month. There's no levee. Why should viewers believe anything tonight?", {node:"hendra"}],
+    ["bukti_pendengung", "Hendra · Coalition Spokesperson", "You accused the Round Table of paying buzzers. Where's the proof? An accusation without proof is a smear too.", {node:"hendra"}],
+    ["penjara_sawit", "Hendra · Coalition Spokesperson", "You promised to jail the palm oil company. Not one case has gone to court. That's a promise for the stage.", {node:"hendra"}],
+    ["bansos_besok", "Hendra · Coalition Spokesperson", "You promised the aid would arrive the next morning. It came a week late.", {node:"hendra"}],
+    ["nama_kayu", "Hendra · Coalition Spokesperson", "You said you'd name the owner of the logs the next day. We're all still waiting.", {node:"hendra"}],
+    ["rumah_warga", "Hendra · Coalition Spokesperson", "You promised to replace every home, when that isn't even within your authority.", {node:"hendra"}]
+  ]);
   await runForum(data.slice(1), F);
   await say("Narrator", "That same night, thousands of students gather in front of the house.", null, {vo:"b6_n1"});
   await chapterEnd(4, {
@@ -623,6 +650,14 @@ async function bab5(){
   const data = bab7Data();
   await runForum(data.slice(0, 1), F);
   await say("Coalition Member", "Point of order, Chair! This member is just grandstanding!", $("anggota"), {vo:"b7_anggota1", folder:"anggota"});
+  await ingatJanji([
+    ["mundur", "Mr. Darsono", "On television you promised to resign if the revision passed. I've made a careful note of that."],
+    ["rev_gagal", "Mr. Darsono", "The revision won't pass while you sit here, you said. We'll see how the vote counts."],
+    ["bukti_pendengung", "Mr. Darsono", "You accused us of paying buzzers. Today I'm waiting for your proof to enter the record."],
+    ["tanggul_sebulan", "Mr. Darsono", "A levee in one month, you said. Promises are cheap. Keeping them is expensive."],
+    ["politik_bersih", "Mr. Darsono", "Clean politics in five years. I've been in this building thirty years, and I've heard that line many times."],
+    ["beras_murah", "Mr. Darsono", "Rice cheaper than five thousand. So you and Bram are the same after all."]
+  ]);
   await runForum(data.slice(1), F);
   // how many members dare to stand with the player
   S.allies = Math.max(0, Math.min(48, 2 + S.ev.size * 5 + Math.floor(S.trust / 10) - S.promises.length * 2));

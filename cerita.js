@@ -171,6 +171,13 @@ async function bab2(){
     after: brief("Forum Baru", "Kolom Komentar", "Komentar warga muncul satu per satu di ponselmu. Balas dengan mengetik salah satu jawaban. Setiap balasan dibaca ribuan orang.",
       ["Meter baru: Tekanan Elit", "Meter baru: Janji Tertunda", S.relaxed ? "Tanpa batas waktu" : "Waktu tetap longgar"]) });
   await say("Narator", "Ponselmu bergetar. Video wawancaramu di tepi sungai sudah ditonton dua juta kali.", null, {vo:"b2_n1"});
+  // janji Bab 1 yang ditagih warganet lebih dulu
+  await ingatJanji([
+    ["nama_kayu", "Warganet", "Katanya besok mau sebut nama pemilik kayu. Sudah dua minggu, namanya mana?", {feed:true}],
+    ["tanggul_sebulan", "Warganet", "Tanggul sebulan, kan? Tinggal dua minggu lagi. Sudah saya tandai di kalender.", {feed:true}],
+    ["rumah_warga", "Warganet", "Rumah saya hanyut. Katanya semua diganti. Ke mana saya harus melapor?", {feed:true}],
+    ["penjara_sawit", "Warganet", "Perusahaan sawitnya sudah dipenjara belum? Atau cuma ramai di video?", {feed:true}]
+  ]);
   S.rec = true;
   const F = {...FORUMS.sosmed, who:"Warganet", folder:"warga", hero:"heroPk", prompt:"Balas komentar ini",
     timeout:{line:"Komentar itu tenggelam tanpa jawaban. Diammu dianggap sebagai jawaban.", d:-6}};
@@ -217,6 +224,15 @@ async function bab3(){
       ["Pilihan lebih bernuansa", "Tekanan Elit makin menentukan", S.relaxed ? "Tanpa batas waktu" : "Ada batas waktu"], false) });
   berita(["Titik api: 287 dari 312 berada di konsesi PT Cakrawala Sawit Sendaru", "Kabut asap meliburkan 40 sekolah di Sendaru Barat", "Puskesmas penuh pasien sesak napas", "Bupati: investor sawit menghidupi daerah"]);
   await say("Nadia · Wartawan", "Kita bertemu lagi. Kali ini airnya diganti asap.", $("nadiaA"), {vo:"b4_nadia0", folder:"nadia"});
+  await ingatJanji([
+    ["bansos_besok", "Nadia · Wartawan", "Bantuan yang katanya sampai besok pagi itu baru tiba seminggu kemudian. Warga posko masih ingat kalimatmu.", {node:"nadiaA"}],
+    ["tanggul_sebulan", "Nadia · Wartawan", "Sebulan sudah lewat. Di tepi sungai itu belum ada satu karung pasir pun. Redaksi saya menanyakan janjimu.", {node:"nadiaA"}],
+    ["beras_murah", "Nadia · Wartawan", "Klipmu soal beras yang lebih murah daripada janji Bram masih beredar. Orang mulai bertanya hitungannya.", {node:"nadiaA"}],
+    ["politik_bersih", "Nadia · Wartawan", "Kalimatmu soal politik bersih dalam lima tahun sudah jadi poster. Ada yang memuji, ada yang menunggu kamu tergelincir.", {node:"nadiaA"}],
+    ["nama_kayu", "Nadia · Wartawan", "Kamu pernah bilang akan menyebut nama pemilik kayu. Sampai sekarang belum, dan saya yang terus ditanya.", {node:"nadiaA"}],
+    ["penjara_sawit", "Nadia · Wartawan", "Perusahaan sawit yang kamu janjikan masuk penjara itu sekarang membakar lahan lagi.", {node:"nadiaA"}],
+    ["rumah_warga", "Nadia · Wartawan", "Warga yang rumahnya hanyut masih tinggal di tenda. Mereka menyimpan rekaman janjimu.", {node:"nadiaA"}]
+  ]);
   await say("Bu Laras", "Citra satelit titik api minggu ini: 287 dari 312 titik berada di konsesi PT Cakrawala Sawit Sendaru. Pemilik sahamnya anggota Meja Bundar.", null, {vo:"b4_laras2", folder:"laras"});
   S.ev.add("satelit");
   S.rec = true;
@@ -520,6 +536,17 @@ async function bab4(){
   const data = bab6Data();
   await runForum(data.slice(0, 1), F);
   await say("Rina · Moderator", "Selamat malam, Sendaru. Malam ini kita membahas revisi Undang-Undang Lembaga Antikorupsi. Waktu menjawab terbatas.", $("rina"), {vo:"b6_rina0", folder:"moderator"});
+  // lawan debat membuka dengan janjimu yang belum ditepati
+  await ingatJanji([
+    ["beras_murah", "Hendra · Juru Bicara Koalisi", "Sebelum bicara soal korupsi, pemirsa perlu ingat: Saudara ini pernah berjanji beras lebih murah daripada lima ribu. Sampai hari ini harganya tetap naik.", {node:"hendra"}],
+    ["politik_bersih", "Hendra · Juru Bicara Koalisi", "Saudara ini menjanjikan politik bersih dalam lima tahun. Bagus untuk poster, tetapi mana rencananya?", {node:"hendra"}],
+    ["tanggul_sebulan", "Hendra · Juru Bicara Koalisi", "Saudara ini pernah menjamin tanggul berdiri dalam sebulan. Tanggulnya belum ada. Mengapa pemirsa harus percaya malam ini?", {node:"hendra"}],
+    ["bukti_pendengung", "Hendra · Juru Bicara Koalisi", "Saudara menuduh Meja Bundar membayar pendengung. Mana buktinya? Tuduhan tanpa bukti juga fitnah.", {node:"hendra"}],
+    ["penjara_sawit", "Hendra · Juru Bicara Koalisi", "Saudara berjanji memenjarakan perusahaan sawit. Satu pun belum disidang. Itu namanya janji panggung.", {node:"hendra"}],
+    ["bansos_besok", "Hendra · Juru Bicara Koalisi", "Saudara menjanjikan bantuan sampai keesokan paginya. Faktanya terlambat seminggu.", {node:"hendra"}],
+    ["nama_kayu", "Hendra · Juru Bicara Koalisi", "Saudara bilang akan menyebut pemilik kayu keesokan harinya. Kami semua masih menunggu.", {node:"hendra"}],
+    ["rumah_warga", "Hendra · Juru Bicara Koalisi", "Saudara menjanjikan semua rumah warga diganti, padahal itu bukan wewenang Saudara.", {node:"hendra"}]
+  ]);
   await runForum(data.slice(1), F);
   await say("Narator", "Malam itu juga, ribuan mahasiswa berkumpul di depan gedung dewan.", null, {vo:"b6_n1"});
   await chapterEnd(4, {
@@ -621,6 +648,14 @@ async function bab5(){
   const data = bab7Data();
   await runForum(data.slice(0, 1), F);
   await say("Anggota Koalisi", "Interupsi, Ketua! Saudara ini hanya mencari panggung!", $("anggota"), {vo:"b7_anggota1", folder:"anggota"});
+  await ingatJanji([
+    ["mundur", "Pak Darsono", "Di televisi Saudara berjanji mundur kalau revisi disahkan. Saya catat kalimat itu baik-baik."],
+    ["rev_gagal", "Pak Darsono", "Revisi tidak akan lolos selama Saudara duduk di sini, katanya. Kita lihat saja hitungan suaranya nanti."],
+    ["bukti_pendengung", "Pak Darsono", "Saudara menuduh kami membayar pendengung. Hari ini saya tunggu buktinya masuk risalah sidang."],
+    ["tanggul_sebulan", "Pak Darsono", "Tanggul satu bulan, katanya. Janji itu murah, Saudara. Menepatinya yang mahal."],
+    ["politik_bersih", "Pak Darsono", "Politik bersih dalam lima tahun. Tiga puluh tahun saya di gedung ini, kalimat itu sudah sering saya dengar."],
+    ["beras_murah", "Pak Darsono", "Beras lebih murah daripada lima ribu. Ternyata Saudara dan Bram sama saja."]
+  ]);
   await runForum(data.slice(1), F);
   // how many members dare to stand with the player
   S.allies = Math.max(0, Math.min(48, 2 + S.ev.size * 5 + Math.floor(S.trust / 10) - S.promises.length * 2));

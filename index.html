@@ -1589,6 +1589,18 @@ async function typeOut(node, text, {cps = 32, vol = .5, dur = null, blip = null,
   }
   node.classList.remove("caret");
 }
+// Cross-chapter callback (cerita.js / cerita.en.js): someone quotes back the first promise in `lines` that the
+// player made and that no earlier chapter brought up. At most one per call, so each promise comes back once
+// before Bab 6 collects on it. lines: [promiseKey, who, text, {node, feed}]. The ingat_ flag goes into the next
+// chapter's save; a continued chapter replays from its start, so the same line is picked again.
+async function ingatJanji(lines){
+  const hit = lines.find(([k]) => S.promises.includes(k) && !S.flags["ingat_" + k]);
+  if (!hit) return;
+  const [k, who, text, {node = null, feed = false} = {}] = hit;
+  S.flags["ingat_" + k] = true;
+  if (feed) addPost(who, text, "hot");
+  await say(who, text, node ? $(node) : null);
+}
 async function say(who, text, node, {vo = null, folder = "narator"} = {}){
   const player = folder.startsWith("pemain");
   // "Dimas · Ngobrol Jujur": the name gets the accent, the role stays quiet
@@ -1714,6 +1726,7 @@ const LB_KASAR = /anjing|anjg|babi|bangsat|bajingan|kontol|memek|ngentot|entot|j
 const escS = s => String(s).replace(/[<>&"']/g, c => ({"<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;", "'":"&#39;"}[c]));
 const finishedAll = () => [1, 2, 3, 4, 5, 6].every(n => S.done.has(n));
 let lbMine = null; // this run's row, highlighted on the board
+let lbSending = null; // this run's score request; the board waits for it so the new row is in the list
 // called from ending(); returns {row, sent: Promise<string status>} or null when the run does not qualify
 function submitScore(akhir){
   logProgress("akhir", {akhir});
@@ -1728,8 +1741,11 @@ function submitScore(akhir){
   const sent = fetch(SKOR_URL, {method:"POST", keepalive:true, headers:{"Content-Type":"application/json"}, body:JSON.stringify({ ...row, token:S.run })})
     .then(r => r.ok ? _t("Tercatat di papan skor.", "Saved to the leaderboard.")
       : r.status === 409 ? _t("Skor permainan ini sudah tercatat.", "This game's score is already saved.")
+      // 403: the run token is too new (a save from before the token existed was continued close to the end) or invalid
+      : r.status === 403 ? _t("Skor tidak tercatat: permainan ini terlalu singkat untuk papan skor.", "Score not saved: this game was too short for the leaderboard.")
       : _t("Gagal mencatat skor.", "Could not save the score."))
     .catch(() => _t("Gagal mencatat skor. Periksa koneksi.", "Could not save the score. Check your connection."));
+  lbSending = sent;
   return { row, sent };
 }
 function validRow(r){
@@ -1741,7 +1757,9 @@ function validRow(r){
 let lbCache = {}, lbTab = "skor";
 async function loadBoard(tab){
   if (lbCache[tab]) return lbCache[tab];
-  const r = await fetch(`${SKOR_URL}?sort=${tab}`);
+  if (lbSending) await lbSending;
+  // no-store: the API lets browsers keep the list for 30 seconds, which would hide a score just sent
+  const r = await fetch(`${SKOR_URL}?sort=${tab}`, {cache:"no-store"});
   if (!r.ok) throw new Error(r.status);
   const best = new Map();
   for (const row of (await r.json()).filter(validRow)){
