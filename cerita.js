@@ -78,7 +78,7 @@ async function prolog(){
   await wait(1800);
   const wpm = Math.round(S.cps * 60 / 5);
   await card({ btn:"Lanjut ke Bab 1", parts:[{tag:"h2", text:"Pidato Selesai"}],
-    after:`<div class="bignum"><b>${wpm}</b><span>kata per menit</span></div><p class="story">Itulah kecepatan mengetikmu. Batas waktu pada bab-bab berikutnya disesuaikan dengan kecepatan ini.</p>` });
+    after:`<div class="bignum"><b>${wpm}</b><span>WPM</span></div><p class="story">Itulah kecepatan mengetikmu. Batas waktu pada bab-bab berikutnya disesuaikan dengan kecepatan ini.</p>` });
 }
 
 // ---------------------------------------------------------------------
@@ -701,12 +701,12 @@ function bab8Sosmed(){
       ]},
     { who:"@akun_tanpa_nama", hot:true, q:"Siaran ini rekayasa! Dia hanya ingin terlihat seperti pahlawan sebelum ditangkap.", vo:"b8_q2",
       opts:[
-        {t:"Semua bukti saya terbuka. Silakan periksa, nilai sendiri.", vo:"b8_q2_a", d:+8, r:"Tautan ke semua dokumen dibagikan ribuan kali dalam lima menit."},
+        {t:"Semua bukti saya terbuka. Silakan periksa, nilai sendiri.", vo:"b8_q2_a", d:+8, r:"Link ke semua dokumen dibagikan ribuan kali dalam lima menit."},
         {t:"Abaikan saja akun-akun seperti itu.", vo:"b8_q2_b", d:-2, r:"Diabaikan, akun itu justru makin ramai."},
         {t:"Akun palsu seperti kamu dibayar berapa?", vo:"b8_q2_c", d:-4, r:"Balasan itu dijadikan tangkapan layar dengan judul: emosi di siaran terakhir."}
       ],
       sulit:[
-        {t:"Saya tidak minta dipercaya, saya minta semua bukti itu dibaca.", vo:"b8_q2_sa", d:+8, r:"Tautan ke semua dokumen dibagikan ribuan kali dalam lima menit."},
+        {t:"Saya tidak minta dipercaya, saya minta semua bukti itu dibaca.", vo:"b8_q2_sa", d:+8, r:"Link ke semua dokumen dibagikan ribuan kali dalam lima menit."},
         {t:"Setiap orang bebas berpendapat, termasuk yang tidak setuju dengan saya.", vo:"b8_q2_sb", d:+4, r:"Tenang dan dewasa. Akun itu kehabisan bahan."},
         {t:"Kita lihat saja siapa yang benar setelah semua ini selesai.", vo:"b8_q2_sc", d:0, safe:true, r:"Terdengar pasrah untuk sebuah siaran terakhir."}
       ]}

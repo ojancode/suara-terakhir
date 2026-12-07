@@ -1961,7 +1961,7 @@ async function showBoard(tab = lbTab){
     const date = s => new Date(s).toLocaleDateString(_t("id-ID", "en-GB"), {day:"numeric", month:"short"});
     list.innerHTML = `<ol>${rows.map((r, i) => {
       const me = lbMine && r.nama === lbMine.nama && r[tab] === lbMine[tab];
-      const val = tab === "skor" ? `${r.skor}<small>${_t("skor", "score")}</small>` : `${r.kpm}<small>${_t("kata/menit", "wpm")}</small>`;
+      const val = tab === "skor" ? `${r.skor}<small>${_t("skor", "score")}</small>` : `${r.kpm}<small>${_t("WPM", "wpm")}</small>`;
       return `<li${me ? ' class="me"' : ""}><span class="rk">${i + 1}</span><div class="nm"><b>${escS(r.nama)}</b>
         <span>${LB_MODE_NAME[r.mode]} · ${escS(LANG === "en" && AKHIR_EN[r.akhir] || r.akhir)} · ${_t("akurasi", "accuracy")} ${r.akurasi}%${r.created_date ? " · " + date(r.created_date) : ""}</span></div><span class="vl">${val}</span></li>`;
     }).join("")}</ol>`;
@@ -2180,7 +2180,7 @@ function openNews(){
   $("nwClose").focus();
   try { localStorage.setItem(NEWS_KEY, NEWS[0].ver); } catch (e) {}
   $("newsBtn").classList.remove("new");
-  $("newsBtn").setAttribute("aria-label", _t("Apa yang baru", "What's new"));
+  $("newsBtn").setAttribute("aria-label", "What's new");
 }
 function closeNews(){
   $("newsBox").classList.add("hidden");
@@ -2192,9 +2192,9 @@ function closeNews(){
   const fresh = seen !== NEWS[0].ver;
   $("verTag").textContent = NEWS[0].ver;
   $("newsBtn").classList.toggle("new", fresh);
-  $("newsBtn").title = _t("Apa yang baru", "What's new");
-  $("newsBtn").setAttribute("aria-label", fresh ? _t("Apa yang baru, ada pembaruan", "What's new, updates available") : _t("Apa yang baru", "What's new"));
-  $("nwTitle").textContent = _t("Apa yang baru", "What's new");
+  $("newsBtn").title = "What's new";
+  $("newsBtn").setAttribute("aria-label", fresh ? _t("What's new, ada pembaruan", "What's new, updates available") : "What's new");
+  $("nwTitle").textContent = "What's new";
   $("nwNote").textContent = _t("Pembaruan terbaru Suara Terakhir.", "Recent updates to Suara Terakhir.");
   $("nwBody").setAttribute("aria-label", _t("Daftar pembaruan", "List of updates"));
   $("nwClose").setAttribute("aria-label", _t("Tutup", "Close"));
@@ -2463,7 +2463,7 @@ function statsHTML(src = ST, title = ""){
   const typos = src.keys - src.keysOk;
   return `<div class="stats">${title ? `<p class="stats-title">${title}</p>` : ""}
     <div class="bottom">
-      <div><div class="lbl">${_t("kecepatan", "speed")}</div><div class="val">${wpm} <small style="font-size:.5em">${_t("kpm", "wpm")}</small></div></div>
+      <div><div class="lbl">${_t("kecepatan", "speed")}</div><div class="val">${wpm} <small style="font-size:.5em">${_t("WPM", "wpm")}</small></div></div>
       <div><div class="lbl">${_t("akurasi", "accuracy")}</div><div class="val">${acc}%</div></div>
       <div><div class="lbl">${_t("waktu mengetik", "typing time")}</div><div class="val">${Math.round(secs)} ${_t("dtk", "s")}</div></div>
       <div><div class="lbl">${_t("salah ketik", "typos")}</div><div class="val">${typos}</div></div>
@@ -2965,7 +2965,7 @@ async function resultImage(){
   let y = wrap(_t(`Akhir cerita ${S.name}`, `How ${S.name}'s story ended`), 650, "500 40px 'Plus Jakarta Sans', sans-serif", "#b5b9c4", 900, 54);
   y = wrap(r.title, y + 80, "400 96px 'DM Serif Display', Georgia, serif", "#f2c14e", 920, 108);
   // 2x2 figures
-  const cells = [[r.skor ?? "-", _t("Skor", "Score")], [r.wpm, _t("Kata per menit", "Words per minute")],
+  const cells = [[r.skor ?? "-", _t("Skor", "Score")], [r.wpm, _t("WPM", "Words per minute")],
                  [r.acc + "%", _t("Akurasi", "Accuracy")], [r.trust, _t("Kepercayaan rakyat", "Public trust")]];
   const top = Math.max(y + 50, 960); // the figures, mode and link follow the ending title down
   g.strokeStyle = "rgba(233,230,223,.16)"; g.lineWidth = 2;
