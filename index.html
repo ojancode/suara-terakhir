@@ -685,13 +685,13 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .lb-empty{padding:28px 12px;text-align:center;font:400 14px/1.5 Inter,sans-serif;color:#5e553f}
 /* settings: the same paper panel as the leaderboard */
 #settings{z-index:16;background:rgba(5,6,9,.86)}
-#histBox,#ledgerBox{z-index:16;background:rgba(5,6,9,.86)}
+#histBox,#ledgerBox,#newsBox{z-index:16;background:rgba(5,6,9,.86)}
 #hud #ledgerBtn.new::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #0a0c10}
 .ldg{overflow:auto;padding:16px 20px 20px}
 .ldg h3{margin:0 0 8px;font:600 13px/1.3 Inter,sans-serif;color:#7a1f1f;letter-spacing:.04em}
 .ldg h3+ul,.ldg ul+h3{margin-top:0}.ldg ul+h3{margin-top:20px}
-#ledgerBox .lb .ldg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-#ledgerBox .lb .ldg li{display:block;min-height:0;padding:0 0 0 12px;border:0;border-left:3px solid rgba(110,85,30,.3);border-radius:0;background:none;font:400 15px/1.5 Inter,sans-serif;color:#22201a}
+#newsBox .lb .ldg ul,#ledgerBox .lb .ldg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#newsBox .lb .ldg li,#ledgerBox .lb .ldg li{display:block;min-height:0;padding:0 0 0 12px;border:0;border-left:3px solid rgba(110,85,30,.3);border-radius:0;background:none;font:400 15px/1.5 Inter,sans-serif;color:#22201a}
 #ledgerBox .lb .ldg li b{display:block;font:600 13px/1.3 Inter,sans-serif;color:#7a4f0a}
 #ledgerBox .lb .ldg .empty{border:0;padding:0;color:#6a5f45;font-size:14px}
 #pauseBox{z-index:22;background:rgba(5,6,9,.9)}
@@ -839,12 +839,18 @@ button.danger:hover{background:var(--bad);color:#111}
 @media (prefers-reduced-motion:reduce){.chap-after > *,.chap-mark{animation:none}.overlay.chapter h1::before{transition:none}}
 @media (max-width:480px){.overlay.chapter{padding:40px 14px 56px}.brief{padding:14px 16px 16px;transform:none}.mtr .meter{width:90px}}
 /* language switch (title screen) */
-#langSw{position:absolute;top:10px;right:16px;z-index:3;display:flex;align-items:center;border:1px solid rgba(233,230,223,.55);border-radius:8px;overflow:hidden;background:rgba(10,13,18,.55)}
+#titleTools{position:absolute;top:10px;right:16px;z-index:3;display:flex;gap:8px;align-items:center}
+#newsBtn{position:relative;display:grid;place-items:center;width:44px;height:34px;padding:0;border:1px solid rgba(233,230,223,.55);border-radius:8px;background:rgba(10,13,18,.55);color:#e9e6df;cursor:pointer}
+#newsBtn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#newsBtn:hover{background:rgba(233,230,223,.12)}
+#newsBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#newsBtn.new::after{content:"";position:absolute;top:5px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #0a0c10}
+#langSw{display:flex;align-items:center;border:1px solid rgba(233,230,223,.55);border-radius:8px;overflow:hidden;background:rgba(10,13,18,.55)}
 #langSw button{min-width:44px;min-height:32px;padding:0 10px;border:0;background:none;color:#e9e6df;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;cursor:pointer}
 #langSw svg{flex:none;margin:0 2px 0 10px;fill:none;stroke:#e9e6df;stroke-width:1.6;opacity:.8}
 #langSw button[aria-pressed=true]{background:#e9e6df;color:#0a0d12}
 #langSw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-@media (max-width:600px){#langSw{top:34px;left:12px;right:auto}#langSw button{min-height:36px;min-width:44px}}
+@media (max-width:600px){#titleTools{top:34px;left:12px;right:auto}#newsBtn{height:38px}#langSw button{min-height:36px;min-width:44px}}
 html[lang=en] .opt.ev::before{content:"Evidence \00B7  " attr(data-tag)}
 html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SPECIAL EDITION"}
 </style>
@@ -991,7 +997,8 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
   <svg class="cv-grain"><filter id="cvGrain"><feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#cvGrain)"/></svg>
   </div>
   <div class="live"><span class="dot"></span>LIVE · REPUBLIK SENDARU</div>
-  <div id="langSw" role="group" aria-label="Bahasa / Language"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
+  <div id="titleTools"><button type="button" id="newsBtn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+  <div id="langSw" role="group" aria-label="Bahasa / Language"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div></div>
   <div class="menu-body">
     <p class="kicker">Gim mengetik tentang keberanian bersuara</p>
     <h1 class="logo"><span>Suara</span><span>Terakhir</span></h1>
@@ -1065,6 +1072,13 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
     <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="hsTitle"></h2><p id="hsNote"></p></div>
       <button type="button" class="lb-x" id="hsClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <ol class="hist" id="hsList" tabindex="0"></ol>
+  </div>
+</div>
+<div class="overlay hidden" id="newsBox" role="dialog" aria-modal="true" aria-labelledby="nwTitle">
+  <div class="lb">
+    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="nwTitle"></h2><p id="nwNote"></p></div>
+      <button type="button" class="lb-x" id="nwClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="ldg" id="nwBody" tabindex="0"></div>
   </div>
 </div>
 <div class="overlay hidden" id="ledgerBox" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
@@ -2116,6 +2130,71 @@ $("hsClose").onclick = closeHist;
 $("histBox").addEventListener("click", e => { if (e.target === $("histBox")) closeHist(); });
 $("histBtn").onclick = openHist;
 
+// ---------- what's new: the bell on the title screen ----------
+// Newest first. Add a new entry at the top for each update players can notice; its id lights the bell's dot
+// until the panel is opened once in this browser.
+const NEWS = [
+  { id:"2026-12-07", date:["7 Desember 2026", "7 December 2026"], items:[
+    ["Efek suara baru: sorak dan huu penonton, palu sidang, dering telepon, langkah kaki, dan detak jam saat waktu hampir habis.",
+     "New sound effects: crowd cheers and boos, the gavel, a ringing phone, footsteps, and a ticking clock when time runs low."],
+    ["Panggung ikut bereaksi: tepi layar memerah dan berguncang saat elite menekan atau media memelintir ucapanmu, dan menyala hangat saat kepercayaan naik tinggi.",
+     "The stage reacts: the edges flash red and shake when the elite push back or the media twists your words, and glow warm when trust jumps."],
+    ["Panel Bukti dan Janji di bagian atas layar, dengan tanda saat ada bukti baru.", "An Evidence and Promises panel at the top of the screen, marked when new evidence comes in."],
+    ["Riwayat percakapan: baca lagi kalimat yang lewat terlalu cepat.", "Conversation history: reread lines that went by too fast."],
+    ["Galeri ending memberi petunjuk samar untuk ending yang belum kamu temukan.", "The ending gallery gives vague hints for endings you have not found yet."],
+    ["Pilihan yang awalnya sama dengan ketikanmu tetap menyala, dan ada setelan baru Kirim otomatis.", "Options that share what you typed stay lit, and there is a new Auto-send setting."],
+    ["Jeda setelah hasil jawaban bisa dilewati.", "The pause after each result can be skipped."],
+    ["Permainan berhenti sendiri saat kamu pindah tab.", "The game pauses itself when you switch tabs."],
+    ["Bisa dipasang sebagai aplikasi dan dimainkan tanpa internet.", "Install it as an app and play without a connection."],
+    ["Teks kecil dibuat lebih besar, dan ponsel bergetar ringan saat ada kejadian penting.", "Small text is larger, and phones vibrate lightly at key moments."]]},
+  { id:"2026-12-06", date:["6 Desember 2026", "6 December 2026"], items:[
+    ["Petunjuk menyesuaikan layar sentuh, waktu dan salah ketik lebih jelas, dan tombol Ulang pindah ke Pengaturan.",
+     "Hints adapt to touch screens, the timer and typos are clearer, and Restart moved into Settings."]]},
+  { id:"2026-12-05", date:["5 Desember 2026", "5 December 2026"], items:[
+    ["Menu Pengaturan: volume, kecepatan teks, dan kurangi animasi.", "A Settings menu: volume, text speed, and reduce motion."],
+    ["Janji lama diingatkan dulu sebelum ditagih.", "Old promises are brought up before they are collected."]]},
+  { id:"2026-12-04", date:["4 Desember 2026", "4 December 2026"], items:[
+    ["Simpan otomatis di tengah bab, galeri ending, pilih bab setelah tamat, dan kartu hasil untuk dibagikan.",
+     "Mid-chapter checkpoints, an ending gallery, chapter select after you finish, and a result card to share."]]}
+];
+const NEWS_KEY = "suaraTerakhir.kabar";
+let nwBack = null;
+function nwKeys(e){
+  trapTab(e, $("newsBox"));
+  if (e.key === "Escape"){ e.preventDefault(); closeNews(); }
+  if (e.key !== "Tab" && !e.key.startsWith("Arrow") && !e.key.startsWith("Page") && e.key !== "Home" && e.key !== "End") e.stopPropagation();
+}
+function openNews(){
+  nwBack = document.activeElement;
+  $("nwBody").innerHTML = NEWS.map(n => `<h3>${_t(...n.date)}</h3><ul>${n.items.map(i => `<li>${_t(...i)}</li>`).join("")}</ul>`).join("");
+  $("newsBox").classList.remove("hidden");
+  $("nwBody").scrollTop = 0;
+  document.addEventListener("keydown", nwKeys, true);
+  $("nwClose").focus();
+  try { localStorage.setItem(NEWS_KEY, NEWS[0].id); } catch (e) {}
+  $("newsBtn").classList.remove("new");
+  $("newsBtn").setAttribute("aria-label", _t("Apa yang baru", "What's new"));
+}
+function closeNews(){
+  $("newsBox").classList.add("hidden");
+  document.removeEventListener("keydown", nwKeys, true);
+  (nwBack && nwBack !== document.body && nwBack.isConnected ? nwBack : $("newsBtn")).focus();
+}
+(function newsInit(){
+  let seen = null; try { seen = localStorage.getItem(NEWS_KEY); } catch (e) {}
+  const fresh = seen !== NEWS[0].id;
+  $("newsBtn").classList.toggle("new", fresh);
+  $("newsBtn").title = _t("Apa yang baru", "What's new");
+  $("newsBtn").setAttribute("aria-label", fresh ? _t("Apa yang baru, ada pembaruan", "What's new, updates available") : _t("Apa yang baru", "What's new"));
+  $("nwTitle").textContent = _t("Apa yang baru", "What's new");
+  $("nwNote").textContent = _t("Pembaruan terbaru Suara Terakhir.", "Recent updates to Suara Terakhir.");
+  $("nwBody").setAttribute("aria-label", _t("Daftar pembaruan", "List of updates"));
+  $("nwClose").setAttribute("aria-label", _t("Tutup", "Close"));
+  $("nwClose").onclick = closeNews;
+  $("newsBox").addEventListener("click", e => { if (e.target === $("newsBox")) closeNews(); });
+  $("newsBtn").onclick = openNews;
+})();
+
 // ---------- evidence and promises, open any time during a chapter ----------
 let ldBack = null;
 function ldKeys(e){
@@ -2194,7 +2273,7 @@ document.addEventListener("visibilitychange", () => {
 });
 $("card").addEventListener("click", e => { if (e.target.closest("#myBoardBtn")) openBoard(); });
 document.addEventListener("pointerdown", e => {
-  if (e.target.closest("#settings,#histBox,#ledgerBox,#pauseBox,#confirmBox")) return;
+  if (e.target.closest("#settings,#histBox,#ledgerBox,#newsBox,#pauseBox,#confirmBox")) return;
   if (S.typing) S.skip = true;
   if (!e.target.closest("button,label,input,textarea,.lb")) typer.focus();
 });
