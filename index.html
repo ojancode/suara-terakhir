@@ -690,6 +690,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .ldg{overflow:auto;padding:16px 20px 20px}
 .ldg h3{margin:0 0 8px;font:600 13px/1.3 Inter,sans-serif;color:#7a1f1f;letter-spacing:.04em}
 .ldg h3+ul,.ldg ul+h3{margin-top:0}.ldg ul+h3{margin-top:20px}
+#newsBox .ldg h3 small{display:block;margin-top:2px;font:400 12px/1.3 Inter,sans-serif;color:#6a5f45;letter-spacing:0}
 #newsBox .lb .ldg ul,#ledgerBox .lb .ldg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 #newsBox .lb .ldg li,#ledgerBox .lb .ldg li{display:block;min-height:0;padding:0 0 0 12px;border:0;border-left:3px solid rgba(110,85,30,.3);border-radius:0;background:none;font:400 15px/1.5 Inter,sans-serif;color:#22201a}
 #ledgerBox .lb .ldg li b{display:block;font:600 13px/1.3 Inter,sans-serif;color:#7a4f0a}
@@ -1014,7 +1015,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
     <!-- after the first ending: endings found and a chapter select (filled in by the script) -->
     <div id="replayRow" class="replay hidden"><span id="foundCount"></span><label for="babSel" id="babLbl">Mulai dari</label><select id="babSel"></select><small id="babNote" class="hidden"></small></div>
   </div>
-  <p class="credit">Prolog, 6 bab, dan satu bab tersembunyi · Musik: Kevin MacLeod (incompetech.com), lisensi CC BY 4.0</p>
+  <p class="credit"><span>Prolog, 6 bab, dan satu bab tersembunyi · Musik: Kevin MacLeod (incompetech.com), lisensi CC BY 4.0</span> · <span id="verTag"></span></p>
   <div class="ticker" aria-hidden="true"><span class="tag">BERITA TERKINI</span><div class="track"><div class="run" id="tickerRun"></div></div></div>
 </div>
 
@@ -2131,14 +2132,16 @@ $("histBox").addEventListener("click", e => { if (e.target === $("histBox")) clo
 $("histBtn").onclick = openHist;
 
 // ---------- what's new: the bell on the title screen ----------
-// Newest first. Add a new entry at the top for each update players can notice; its id lights the bell's dot
-// until the panel is opened once in this browser.
+// Newest first. Each update players can notice gets a new entry at the top: the middle number goes up for new
+// features (v1.5 -> v1.6), v2.0 is kept for a big step such as a new chapter. Small fixes need no entry.
+// The newest version lights the bell's dot until the panel is opened once in this browser, and shows in the title credit.
 const NEWS = [
-  { id:"2026-12-07", date:["7 Desember 2026", "7 December 2026"], items:[
+  { ver:"v1.5", theme:["Suara dan Panggung", "Sound and Stage"], date:["7 Desember 2026", "7 December 2026"], items:[
     ["Efek suara baru: sorak dan huu penonton, palu sidang, dering telepon, langkah kaki, dan detak jam saat waktu hampir habis.",
      "New sound effects: crowd cheers and boos, the gavel, a ringing phone, footsteps, and a ticking clock when time runs low."],
     ["Panggung ikut bereaksi: tepi layar memerah dan berguncang saat elite menekan atau media memelintir ucapanmu, dan menyala hangat saat kepercayaan naik tinggi.",
-     "The stage reacts: the edges flash red and shake when the elite push back or the media twists your words, and glow warm when trust jumps."],
+     "The stage reacts: the edges flash red and shake when the elite push back or the media twists your words, and glow warm when trust jumps."]]},
+  { ver:"v1.4", theme:["Riwayat dan Bukti", "History and Evidence"], date:["7 Desember 2026", "7 December 2026"], items:[
     ["Panel Bukti dan Janji di bagian atas layar, dengan tanda saat ada bukti baru.", "An Evidence and Promises panel at the top of the screen, marked when new evidence comes in."],
     ["Riwayat percakapan: baca lagi kalimat yang lewat terlalu cepat.", "Conversation history: reread lines that went by too fast."],
     ["Galeri ending memberi petunjuk samar untuk ending yang belum kamu temukan.", "The ending gallery gives vague hints for endings you have not found yet."],
@@ -2147,15 +2150,19 @@ const NEWS = [
     ["Permainan berhenti sendiri saat kamu pindah tab.", "The game pauses itself when you switch tabs."],
     ["Bisa dipasang sebagai aplikasi dan dimainkan tanpa internet.", "Install it as an app and play without a connection."],
     ["Teks kecil dibuat lebih besar, dan ponsel bergetar ringan saat ada kejadian penting.", "Small text is larger, and phones vibrate lightly at key moments."]]},
-  { id:"2026-12-06", date:["6 Desember 2026", "6 December 2026"], items:[
+  { ver:"v1.3", theme:["Sentuh dan Jelas", "Touch and Clarity"], date:["6 Desember 2026", "6 December 2026"], items:[
     ["Petunjuk menyesuaikan layar sentuh, waktu dan salah ketik lebih jelas, dan tombol Ulang pindah ke Pengaturan.",
      "Hints adapt to touch screens, the timer and typos are clearer, and Restart moved into Settings."]]},
-  { id:"2026-12-05", date:["5 Desember 2026", "5 December 2026"], items:[
+  { ver:"v1.2", theme:["Pengaturan", "Settings"], date:["5 Desember 2026", "5 December 2026"], items:[
     ["Menu Pengaturan: volume, kecepatan teks, dan kurangi animasi.", "A Settings menu: volume, text speed, and reduce motion."],
     ["Janji lama diingatkan dulu sebelum ditagih.", "Old promises are brought up before they are collected."]]},
-  { id:"2026-12-04", date:["4 Desember 2026", "4 December 2026"], items:[
+  { ver:"v1.1", theme:["Simpan dan Galeri", "Saves and Gallery"], date:["4 Desember 2026", "4 December 2026"], items:[
     ["Simpan otomatis di tengah bab, galeri ending, pilih bab setelah tamat, dan kartu hasil untuk dibagikan.",
-     "Mid-chapter checkpoints, an ending gallery, chapter select after you finish, and a result card to share."]]}
+     "Mid-chapter checkpoints, an ending gallery, chapter select after you finish, and a result card to share."]]},
+  { ver:"v1.0", theme:["Rilis Pertama", "First Release"], date:["November 2026", "November 2026"], items:[
+    ["Prolog, 6 bab, dan satu bab tersembunyi, dengan 7 ending.", "A Prologue, 6 chapters, and one hidden chapter, with 7 endings."],
+    ["Berita Terkini berjalan di bawah layar, dan latar berpindah di tengah bab.", "A Breaking News ticker along the bottom, and scenes that change mid-chapter."],
+    ["Pilihan bahasa Inggris dan papan skor.", "An English option and a leaderboard."]]}
 ];
 const NEWS_KEY = "suaraTerakhir.kabar";
 let nwBack = null;
@@ -2166,12 +2173,12 @@ function nwKeys(e){
 }
 function openNews(){
   nwBack = document.activeElement;
-  $("nwBody").innerHTML = NEWS.map(n => `<h3>${_t(...n.date)}</h3><ul>${n.items.map(i => `<li>${_t(...i)}</li>`).join("")}</ul>`).join("");
+  $("nwBody").innerHTML = NEWS.map(n => `<h3>${n.ver} · ${_t(...n.theme)}<small>${_t(...n.date)}</small></h3><ul>${n.items.map(i => `<li>${_t(...i)}</li>`).join("")}</ul>`).join("");
   $("newsBox").classList.remove("hidden");
   $("nwBody").scrollTop = 0;
   document.addEventListener("keydown", nwKeys, true);
   $("nwClose").focus();
-  try { localStorage.setItem(NEWS_KEY, NEWS[0].id); } catch (e) {}
+  try { localStorage.setItem(NEWS_KEY, NEWS[0].ver); } catch (e) {}
   $("newsBtn").classList.remove("new");
   $("newsBtn").setAttribute("aria-label", _t("Apa yang baru", "What's new"));
 }
@@ -2182,7 +2189,8 @@ function closeNews(){
 }
 (function newsInit(){
   let seen = null; try { seen = localStorage.getItem(NEWS_KEY); } catch (e) {}
-  const fresh = seen !== NEWS[0].id;
+  const fresh = seen !== NEWS[0].ver;
+  $("verTag").textContent = NEWS[0].ver;
   $("newsBtn").classList.toggle("new", fresh);
   $("newsBtn").title = _t("Apa yang baru", "What's new");
   $("newsBtn").setAttribute("aria-label", fresh ? _t("Apa yang baru, ada pembaruan", "What's new, updates available") : _t("Apa yang baru", "What's new"));
@@ -3147,7 +3155,7 @@ if (LANG === "en"){
     [".mode:nth-child(2) small", "Three answers, generous timing."],
     [".mode:nth-child(3) b", "Hard"], [".mode:nth-child(3) small", "Tricky answers, tighter timing."],
     ["#startBtn", "Start Playing <kbd>Enter</kbd>"], ["#boardBtn", "Leaderboard"], ["#setOpen", "Settings"], ["#setBtn", "Settings", "aria-label"], ["#setBtn", "Settings", "title"], ["#histBtn", "Conversation history", "aria-label"], ["#histBtn", "Conversation history", "title"], ["#ledgerBtn", "Evidence and promises", "aria-label"], ["#ledgerBtn", "Evidence and promises", "title"],
-    ["#title .credit", "Prologue, 6 chapters, and one hidden chapter · Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0"],
+    ["#title .credit span:first-child", "Prologue, 6 chapters, and one hidden chapter · Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0"],
     ["#title .ticker .tag", "BREAKING NEWS"],
     ["#nameCard .id-head small", "Republic of Sendaru"], ["#idTitle", "House Member ID Card"],
     ["label[for=nameInput]", "Full name"], ["#nameInput", "Type your name", "placeholder"],
