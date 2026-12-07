@@ -151,7 +151,7 @@ async function bab1(){
     {tag:"h2", text:"Chapter 1"}, {tag:"h1", text:"Rising Water"},
     {tag:"p", cls:"story", text:"Three days after your swearing-in, a flood swallows your district. A young reporter is waiting for you at the water's edge."}],
     after: brief("New Forum", "Doorstop Interview", "The reporter asks, and you have three possible answers. Type the one you want to say.",
-      ["Start with a capital letter", "Mind the punctuation", S.relaxed ? "No time limit" : "There's a time limit"]) });
+      ["Start with a capital letter", "Mind the punctuation", "Type almost to the end, then press Enter", S.relaxed ? "No time limit" : "There's a time limit"]) });
   S.rec = true; // record typing stats for this chapter
   await runForum(bab1Data(), {...FORUMS.cegat, who:"Nadia · Reporter", node:"nadia", folder:"nadia", hero:"heroF", prompt:"Answer Nadia's question"});
   await say("Nadia · Reporter", "The number on that log matches a logging permit held by PT Cakrawala Sawit Sendaru. I'll find out who owns it.", null, {vo:"b1_nadia_kayu", folder:"nadia"});

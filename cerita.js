@@ -149,7 +149,7 @@ async function bab1(){
     {tag:"h2", text:"Bab 1"}, {tag:"h1", text:"Air Naik"},
     {tag:"p", cls:"story", text:"Tiga hari setelah pelantikan, banjir merendam daerah pemilihanmu. Seorang wartawan muda menunggumu di tepi air."}],
     after: brief("Forum Baru", "Wawancara Cegat", "Wartawan bertanya dan kamu punya tiga pilihan jawaban. Ketik jawaban yang ingin kamu ucapkan.",
-      ["Awali dengan huruf kapital", "Perhatikan tanda baca", S.relaxed ? "Tanpa batas waktu" : "Ada batas waktu"]) });
+      ["Awali dengan huruf kapital", "Perhatikan tanda baca", "Ketik sampai hampir habis, lalu Enter", S.relaxed ? "Tanpa batas waktu" : "Ada batas waktu"]) });
   S.rec = true; // record typing stats for this chapter
   await runForum(bab1Data(), {...FORUMS.cegat, who:"Nadia · Wartawan", node:"nadia", folder:"nadia", hero:"heroF", prompt:"Jawab pertanyaan Nadia"});
   await say("Nadia · Wartawan", "Nomor di kayu itu cocok dengan izin tebang PT Cakrawala Sawit Sendaru. Saya akan mencari tahu siapa pemiliknya.", null, {vo:"b1_nadia_kayu", folder:"nadia"});

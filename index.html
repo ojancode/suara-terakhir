@@ -382,6 +382,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #opts{display:flex;flex-direction:column;border-radius:6px;background:linear-gradient(160deg,#f4ecd9,#eadfc4);box-shadow:0 12px 32px rgba(0,0,0,.4);overflow:hidden}
 #opts:empty{display:none}
 .opt{--ring:radial-gradient(circle at 22px 27px,transparent 0 4px,#8e7f5e 4.5px 6px,transparent 6.5px);position:relative;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:17px;line-height:1.5;padding:14px 20px 14px 60px;color:#2c2820;background:linear-gradient(rgba(155,28,28,.3),rgba(155,28,28,.3)) 44px 0/1px 100% no-repeat,var(--ring);white-space:pre-wrap;overflow-wrap:anywhere;transition:opacity .2s var(--ease),background-color .2s var(--ease)}
+#opts .opt{cursor:pointer}
 .opt + .opt{border-top:1px dashed rgba(110,85,30,.35)}
 .opt.dim{opacity:.4}
 /* the chosen line: untyped text is faint pencil, typed text inks in */
@@ -2350,6 +2351,7 @@ function hint(text, warn){
 // The option sharing the longest prefix (ignoring case) gets locked, so a wrong capital still targets the right line.
 function bestTarget(){
   const t = S.typed.toLowerCase();
+  if (pickFits()) return S.pick;
   let best = 0, bestScore = -1;
   S.targets.forEach((o, i) => {
     const s = o.toLowerCase(); let k = 0;
@@ -2358,13 +2360,16 @@ function bestTarget(){
   });
   return best;
 }
+// an answer clicked or tapped stays the target while the typing still fits its start
+const pickFits = () => S.pick != null && S.targets[S.pick] !== undefined && S.targets[S.pick].toLowerCase().startsWith(S.typed.toLowerCase());
 const esc = c => ({"<":"&lt;", ">":"&gt;", "&":"&amp;"}[c] || c);
 function render(){
   const box = $("opts"); box.innerHTML = "";
   // while the typed start fits more than one answer, all of those stay lit; one answer locks once the start is unique
   const t = S.typed.toLowerCase();
-  const cands = t ? S.targets.map((o, i) => o.toLowerCase().startsWith(t) ? i : -1).filter(i => i >= 0) : [];
-  const lock = !S.typed.length || cands.length > 1 ? -1 : bestTarget();
+  const picked = pickFits();
+  const cands = t && !picked ? S.targets.map((o, i) => o.toLowerCase().startsWith(t) ? i : -1).filter(i => i >= 0) : [];
+  const lock = picked ? S.pick : !S.typed.length || cands.length > 1 ? -1 : bestTarget();
   S.targets.forEach((o, i) => {
     const div = document.createElement("div");
     const cand = cands.length > 1 && cands.includes(i);
@@ -2485,7 +2490,7 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
     replayStop();
   }
   return new Promise(resolve => {
-    S.targets = targets; S.tags = tags; S.typed = ""; typer.value = ""; S.exact = !!exact;
+    S.targets = targets; S.tags = tags; S.typed = ""; typer.value = ""; S.exact = !!exact; S.pick = null; S.keyAt = null;
     $("prompt").textContent = prompt || "";
     hint(hintText || _t("Ketik salah satu jawaban, lalu tekan Enter.", "Type one of the answers, then press Enter."));
     S.start = performance.now();
@@ -2529,10 +2534,21 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
         acc = ok / Math.max(o.length, S.typed.length);
       }
       logStep({k:"ask", text: idx === null ? null : targets[idx], typed:S.typed, acc, secs});
-      resolve({ idx, acc, secs });
+      // typing time alone (first key to Enter), without the time spent reading: the Prolog calibrates speed with it
+      const typeSecs = S.keyAt ? (performance.now() - S.keyAt) / 1000 : secs;
+      resolve({ idx, acc, secs, typeSecs });
     }
   });
 }
+// clicking or tapping an answer picks it: it locks as the target, and typing that does not fit it starts over.
+// The global pointerdown handler already focuses the typer (on phones that opens the keyboard).
+$("opts").addEventListener("click", e => {
+  const o = e.target.closest(".opt"); if (!o || !S.onSubmit || S.typing) return;
+  const i = [...$("opts").children].indexOf(o); if (i < 0 || S.targets.length < 2) return;
+  S.pick = i;
+  if (!pickFits()){ typer.value = ""; S.typed = ""; }
+  render();
+});
 // a press camera fires every 2 to 3 typed spaces; flashes() only finds .flash in the visible stage, so scenes
 // without cameras stay dark. Read from `input` (not keydown) so it also works on Android keyboards.
 let spaceCount = 0, spaceNext = 2;
@@ -2544,6 +2560,7 @@ typer.addEventListener("input", () => {
   // phone keyboards turn ' and " into curly quotes; the answers use straight ones
   if (/[\u2018\u2019\u201C\u201D]/.test(typer.value)) typer.value = typer.value.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   const grew = typer.value.length > S.typed.length;
+  if (grew && !S.keyAt) S.keyAt = performance.now();
   S.typed = typer.value;
   if (grew){
     const k = S.typed.length - 1, target = S.targets[bestTarget()];
@@ -2569,7 +2586,7 @@ typer.addEventListener("keydown", e => {
     // Santai lets a lowercase first letter through (it still counts as a typo); the other modes ask for the capital
     const first = S.relaxed ? S.typed[0]?.toLowerCase() === target[0].toLowerCase() : S.typed[0] === target[0];
     if (!first){ hint(_t("Awali kalimat dengan huruf kapital.", "Start the sentence with a capital letter."), true); return; }
-    if (S.typed.length < target.length * .9){ hint(_t("Kalimatnya belum selesai.", "The sentence isn't finished yet."), true); return; }
+    if (S.typed.length < target.length * .9){ hint(_t("Kalimatnya belum selesai. Ketik sampai hampir habis, baru tekan Enter.", "The sentence isn't finished. Type almost to the end, then press Enter."), true); return; }
   }
   S.onSubmit(idx);
 });
@@ -2729,7 +2746,7 @@ async function speech(lines, heroId, prompt){
   S.tourNext = () => tour("sumpah", TOUR_STEPS.sumpah);
   for (const line of lines){
     const r = await ask([line.t], { prompt, hintText:_t("Ketik kalimat di atas dengan tepat, lalu tekan Enter.", "Type the sentence above exactly, then press Enter."), exact:true });
-    chars += line.t.length; secs += r.secs;
+    chars += line.t.length; secs += r.typeSecs ?? r.secs;
     $("opts").innerHTML = ""; $("prompt").textContent = ""; hint("");
     await say(S.name, line.t, $(heroId), {vo:line.vo, folder:playerFolder()});
     await wait(500);
@@ -3084,6 +3101,9 @@ function tour(id, steps){
     show();
   });
 }
+// in-game steps keep the answers inside the spotlight, so they stay sharp while the player learns;
+// a step whose own element is hidden (the phone keyboard button on a desktop, the timer in Santai) is still skipped
+const withOpts = e => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" ? [e, $("opts")] : null;
 const TOUR_STEPS = {
   intro: [
     {title:"Selamat datang di Suara Terakhir", text:"Ini gim cerita yang dimainkan dengan <b>mengetik</b>. Kamu adalah anggota dewan termuda di Republik Sendaru. Banjir, bansos yang hilang, fitnah, sampai sidang pemakzulan menunggumu."},
@@ -3099,13 +3119,13 @@ const TOUR_STEPS = {
   ],
   sumpah: [
     {el:() => $("opts"), title:"Ketik kalimat ini", text:"Ketik kalimat sumpah ini <b>persis sama</b>, termasuk huruf kapital dan tanda baca. Huruf yang benar berubah warna, yang salah ditandai."},
-    {el:() => $("kbdBtn"), title:"Buka keyboard", text:"Di HP, ketuk tombol ini kalau keyboard belum muncul."},
-    {el:() => $("hint"), title:"Petunjuk", text:"Pesan di sini memberi tahu kalau masih ada yang salah. Tekan <b>Enter</b> setelah kalimatnya selesai.", last:"Mulai mengetik"}
+    {el:() => withOpts($("kbdBtn")), title:"Buka keyboard", text:"Di HP, ketuk tombol ini kalau keyboard belum muncul."},
+    {el:() => [$("hint"), $("opts")], title:"Petunjuk", text:"Pesan di sini memberi tahu kalau masih ada yang salah. Tekan <b>Enter</b> setelah kalimatnya selesai.", last:"Mulai mengetik"}
   ],
   forum: [
     {el:() => $("bubble").classList.contains("show") ? $("bubble") : null, title:"Ada yang bertanya", text:"Baca dulu pertanyaannya dan perhatikan siapa yang bertanya."},
-    {el:() => $("opts"), title:"Pilih dengan mengetik", text:"Ini <b>tiga pilihan jawaban</b>. Tidak perlu diklik: cukup mulai ketik salah satunya, lalu tekan <b>Enter</b>. Jawaban yang sedang kamu ketik akan terkunci."},
-    {el:() => $("timer"), title:"Batas waktu", text:"Garis ini memendek. Kalau habis sebelum kamu menjawab, kamu dianggap diam dan kepercayaan turun."},
+    {el:() => $("opts"), title:"Pilih dengan mengetik", text:"Ini <b>tiga pilihan jawaban</b>. Mulai ketik salah satunya, lalu tekan <b>Enter</b>. Boleh juga klik jawabannya dulu untuk memilih. Jawaban yang sedang kamu ketik akan terkunci."},
+    {el:() => withOpts($("timer")), title:"Batas waktu", text:"Garis ini memendek. Kalau habis sebelum kamu menjawab, kamu dianggap diam dan kepercayaan turun."},
     {el:() => [document.querySelector("#hud .hx .hl"), $("trustBar").parentElement, $("trustNum")], title:"Kepercayaan rakyat", text:"Jawaban jujur menaikkannya, jawaban mengelak menurunkannya. Makin tinggi, makin sulit naik. Salah ketik yang terlalu banyak juga melemahkan jawabanmu."},
     {title:"Selamat bertugas", text:"Itu saja. Tidak ada jawaban yang aman untuk semua orang. Pilih yang menurutmu benar.", last:"Mulai menjawab"}
   ]
@@ -3132,7 +3152,7 @@ if (LANG === "en") Object.entries({
   ],
   forum: [
     ["Someone's asking", "Read the question first, and notice who's asking."],
-    ["Choose by typing", "These are <b>three possible answers</b>. No clicking needed: just start typing one of them, then press <b>Enter</b>. The answer you're typing gets locked in."],
+    ["Choose by typing", "These are <b>three possible answers</b>. Start typing one of them, then press <b>Enter</b>. You can also click an answer first to pick it. The answer you're typing gets locked in."],
     ["Time limit", "This bar gets shorter. If it runs out before you answer, you're counted as silent and trust drops."],
     ["Public trust", "Honest answers raise it, evasive ones lower it. The higher it is, the harder it climbs. Too many typos also weaken your answer."],
     ["Good luck out there", "That's it. No answer is safe for everyone. Pick the one you think is right.", "Start answering"]
