@@ -406,7 +406,11 @@ body.kbd-closed #kbdBtn{display:block}
 /* on-screen keyboard open: the scene gives up room so the answers stay above the keyboard */
 body.kb #scene{flex-basis:28%}
 body.kb #hud{min-height:0;padding-block:6px}
-body.kb #bubble{font-size:14px;line-height:1.4;padding-top:28px;padding-bottom:10px}
+/* the scene is short now, so a long line scrolls inside the box instead of losing its top (the name and first words) */
+body.kb #bubble{font-size:14px;line-height:1.4;padding-top:10px;padding-bottom:10px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;
+  background:linear-gradient(rgba(8,9,12,.82),rgba(8,9,12,.96))}
+/* the comment column is too small to read above a keyboard anyway: the line takes the full width over it */
+body.kb #scene.feedOn #bubble{right:0;padding-right:16px;z-index:5}
 body.kb #panel{padding-block:12px;gap:8px}
 #hint{font-size:14px;line-height:22px;color:var(--muted)}
 #hint kbd{font:500 11px/1 "JetBrains Mono",monospace;border:1px solid rgba(233,230,223,.28);border-bottom-width:2px;border-radius:4px;padding:2px 5px;color:var(--ink2)}
@@ -1779,7 +1783,7 @@ async function say(who, text, node, {vo = null, folder = "narator"} = {}){
   // "Dimas · Ngobrol Jujur": the name gets the accent, the role stays quiet
   const [nm, ...role] = who.split(" · "); const w = $("who"); w.textContent = role.join(" · ");
   const nb = document.createElement("b"); nb.textContent = nm; w.prepend(nb);
-  const sp = $("say"); sp.textContent = "";
+  const sp = $("say"); sp.textContent = ""; $("bubble").scrollTop = 0; // a long line may have been scrolled (keyboard open)
   if (vo === "b8_n3") sfx("telepon", .35); // "the studio phone rings one more time"
   S.hist.push({ nm, role: role.join(" · "), text, me: player }); if (S.hist.length > HIST_MAX) S.hist.shift();
   $("bubble").classList.toggle("me", player);
@@ -2562,7 +2566,9 @@ typer.addEventListener("keydown", e => {
   if (S.exact){
     if (S.typed !== target){ hint(_t("Masih ada yang salah. Perhatikan huruf kapital dan tanda baca.", "Something is still wrong. Check the capital letters and punctuation."), true); return; }
   } else {
-    if (S.typed[0] !== target[0]){ hint(_t("Awali kalimat dengan huruf kapital.", "Start the sentence with a capital letter."), true); return; }
+    // Santai lets a lowercase first letter through (it still counts as a typo); the other modes ask for the capital
+    const first = S.relaxed ? S.typed[0]?.toLowerCase() === target[0].toLowerCase() : S.typed[0] === target[0];
+    if (!first){ hint(_t("Awali kalimat dengan huruf kapital.", "Start the sentence with a capital letter."), true); return; }
     if (S.typed.length < target.length * .9){ hint(_t("Kalimatnya belum selesai.", "The sentence isn't finished yet."), true); return; }
   }
   S.onSubmit(idx);
