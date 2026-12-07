@@ -34,7 +34,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 
 /* ---------- HUD ---------- */
-#hud{display:flex;gap:16px 32px;align-items:center;min-height:56px;padding:8px 24px;font-size:12px;color:var(--muted);background:#0a0c10;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#hud{display:flex;gap:16px 32px;align-items:center;min-height:56px;padding:8px 24px;font-size:13px;color:var(--muted);background:#0a0c10;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 #hud b{color:var(--ink)}
 .meter{flex:1;max-width:220px;height:6px;background:rgba(233,230,223,.08);border-radius:3px;overflow:hidden}
 .meter i{display:block;height:100%;width:50%;background:var(--accent);transition:width .6s}
@@ -42,7 +42,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .hx{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0}
 /* chapter: a small accent chip, then the chapter title */
 #chap{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#chap b{flex:none;font-size:12px;font-weight:600;line-height:18px;padding:3px 8px;border-radius:6px;color:var(--accent);background:rgba(242,193,78,.14)}
+#chap b{flex:none;font-size:13px;font-weight:600;line-height:18px;padding:3px 8px;border-radius:6px;color:var(--accent);background:rgba(242,193,78,.14)}
 #trustNum b,#eliteNum,#promNum{font:500 13px/16px "JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
 /* only the bars shrink; labels and numbers never overlap */
 .hx > :not(.meter){flex:none}
@@ -52,19 +52,19 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .hl .short{display:none}
 /* narrow screens: chapter and buttons on the first row, the meters share the second row */
 @media (max-width:1180px){
-  #hud{gap:8px 12px;padding:8px 12px;flex-wrap:wrap;font-size:12px}
+  #hud{gap:8px 12px;padding:8px 12px;flex-wrap:wrap;font-size:13px}
   #hud::after{content:"";flex-basis:100%;order:3}
   #chap{flex:1 1 0}
-  #muteBtn,#setBtn{order:1}
+  #histBtn,#muteBtn,#setBtn{order:1}
   .hx,#eliteBox{order:4;flex:1 1 0}#promBox{flex:none}
   #hud .hx .meter,#eliteBox .meter{width:auto;flex:1;min-width:28px}
 }
 @media (max-width:600px){.hl .long{display:none}.hl .short{display:inline}}
-#hud button{font-size:12px;min-height:32px;padding:0 12px;border-color:var(--line2);color:var(--ink2);transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+#hud button{font-size:13px;min-height:32px;padding:0 12px;border-color:var(--line2);color:var(--ink2);transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
 #hud button:hover{background:var(--raised);border-color:rgba(233,230,223,.28);color:var(--ink)}
 /* speaker icon: waves when on, a cross when muted */
-#hud #muteBtn,#hud #setBtn{display:inline-flex;align-items:center;justify-content:center;padding:0;width:36px;min-height:36px}
-#setBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#hud #muteBtn,#hud #setBtn,#hud #histBtn{display:inline-flex;align-items:center;justify-content:center;padding:0;width:36px;min-height:36px}
+#setBtn svg,#histBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #muteBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #muteBtn .spk{fill:currentColor}
 #muteBtn .wave,#muteBtn .off{transition:opacity .2s var(--ease),filter .2s var(--ease)}
@@ -105,7 +105,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .p .cam::after{content:"";position:absolute;right:-7px;top:3px;width:11px;height:11px;border-radius:50%;background:#444;box-shadow:0 0 0 2px #1c1c1c}
 .p .mc{position:absolute;top:30px;left:-12px;width:20px;height:4px;background:#222}
 .p .mc::before{content:"";position:absolute;left:-6px;top:-3px;width:9px;height:9px;border-radius:50%;background:#555}
-.p .tag{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:var(--muted)}
+.p .tag{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:var(--muted)}
 .p.talk{animation:talk .35s ease-in-out 3}
 .p .tag{transition:color .2s var(--ease)}
 .p.speaking .tag{color:var(--accent);font-weight:600}
@@ -388,7 +388,7 @@ body.kb #scene{flex-basis:28%}
 body.kb #hud{min-height:0;padding-block:6px}
 body.kb #bubble{font-size:14px;line-height:1.4;padding-top:28px;padding-bottom:10px}
 body.kb #panel{padding-block:12px;gap:8px}
-#hint{font-size:12px;line-height:20px;color:var(--muted)}
+#hint{font-size:14px;line-height:22px;color:var(--muted)}
 #hint kbd{font:500 11px/1 "JetBrains Mono",monospace;border:1px solid rgba(233,230,223,.28);border-bottom-width:2px;border-radius:4px;padding:2px 5px;color:var(--ink2)}
 /* trust and elite changes float out of the HUD numbers */
 #trustNum,#eliteNum{position:relative}
@@ -410,7 +410,7 @@ body.kb #panel{padding-block:12px;gap:8px}
 .overlay h2{font-size:20px;color:var(--accent);min-height:1.2em}
 .overlay p{max-width:540px;color:var(--muted);line-height:1.6}
 .overlay .note{font-size:13px}
-.overlay .skip{font-size:11px;color:#555}
+.overlay .skip{font-size:13px;color:#8a8f9c}
 .caret::after{content:"▌";color:var(--accent);animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 button{font:inherit;font-size:16px;padding:10px 22px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
@@ -494,12 +494,12 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .ticker .run span{padding:0 22px;border-right:1px solid rgba(233,230,223,.24)}
 /* in-game strip: top of the scene, so it never covers the speech bubble */
 #newsBar{top:0;bottom:auto;height:30px;z-index:6}
-#newsBar .tag{padding:0 12px;font-size:11px}
+#newsBar .tag{padding:0 12px;font-size:12px}
 #newsBar .run{font-size:13px}
 @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.credit{position:absolute;bottom:48px;left:0;right:0;font-size:11px;color:#8a8f9c;text-align:center;padding:0 16px}
+.credit{position:absolute;bottom:48px;left:0;right:0;font-size:12px;color:#8a8f9c;text-align:center;padding:0 16px}
 @media (prefers-reduced-motion:reduce){body.menu #world,.ticker .run,.live .dot{animation:none}.menu-body > *{animation-duration:.01s}}
-@media (max-width:600px){.modes{grid-template-columns:1fr}.mode{padding:12px 16px}.mode + .mode{border-left:0;border-top:1px dashed rgba(110,85,30,.46)}.ballot-head span:last-child{display:none}.live{font-size:10px}.credit{bottom:44px}}
+@media (max-width:600px){.modes{grid-template-columns:1fr}.mode{padding:12px 16px}.mode + .mode{border-left:0;border-top:1px dashed rgba(110,85,30,.46)}.ballot-head span:last-child{display:none}.live{font-size:11px}.credit{bottom:44px}}
 
 /* =================== COVER (title screen): political-newspaper look ===================
    A 4-layer 2.5D stage behind the menu: the chamber, three rows of pot-bellied rat officials,
@@ -579,7 +579,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #title .replay #foundCount{flex-basis:100%;text-align:center;color:var(--cv-gold);font-weight:600}
 #title .replay select{min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid rgba(246,242,233,.28);background:rgba(10,13,18,.85);color:#f6f2e9;font:500 13px/1 var(--cv-sans)}
 #title .replay select:focus-visible{outline:2px solid var(--cv-gold);outline-offset:2px}
-#title .replay small{flex-basis:100%;text-align:center;font-size:12px;color:#aab1bc}
+#title .replay small{flex-basis:100%;text-align:center;font-size:13px;color:#aab1bc}
 #restoreBox p{font:500 15px/1.5 Inter,sans-serif;color:var(--ink2)}
 /* ending card: endings found so far + share */
 .gallery{width:min(580px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -620,8 +620,8 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #signPad{display:block;width:100%;height:96px;background:#fff;background-clip:padding-box;border:1px solid rgba(110,85,30,.46);border-radius:8px;cursor:crosshair;touch-action:none;
   background-image:linear-gradient(#cdbf9c,#cdbf9c);background-repeat:no-repeat;background-size:calc(100% - 40px) 1px;background-position:20px calc(100% - 24px)}
 #signPad:focus-visible{outline:2px solid #7a1f1f;outline-offset:2px}
-.sign-hint{font-size:12px;color:#6a5f45}
-.id-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 16px;border-top:1px dashed rgba(110,85,30,.46);font-size:12px;color:#6a5f45}
+.sign-hint{font-size:13px;color:#6a5f45}
+.id-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 16px;border-top:1px dashed rgba(110,85,30,.46);font-size:13px;color:#6a5f45}
 .id-foot .cta{background:#7a1f1f;color:#fff3d6;box-shadow:none}
 .id-foot .cta:hover{background:#932727;color:#fff3d6}
 .id-foot .cta kbd{background:rgba(255,255,255,.15)}
@@ -657,6 +657,14 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .lb-empty{padding:28px 12px;text-align:center;font:400 14px/1.5 Inter,sans-serif;color:#5e553f}
 /* settings: the same paper panel as the leaderboard */
 #settings{z-index:16;background:rgba(5,6,9,.86)}
+#histBox{z-index:16;background:rgba(5,6,9,.86)}
+#pauseBox{z-index:22;background:rgba(5,6,9,.9)}
+#histBox .lb ol.hist{list-style:none;margin:0;padding:16px 20px 20px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+#histBox .lb .hist li{display:block;min-height:0;padding:0 0 0 12px;border:0;border-left:3px solid rgba(110,85,30,.3);border-radius:0;background:none}
+#histBox .lb .hist li.me{border-left-color:#9a6b12;background:none}
+.hist b{font:600 13px/1.3 Inter,sans-serif;color:#7a4f0a}.hist span{font:400 12px/1.3 Inter,sans-serif;color:#6a5f45;margin-left:6px}
+#histBox .lb .hist p{margin:4px 0 0;max-width:none;font:400 15px/1.5 Inter,sans-serif;color:#22201a}
+#histBox .lb .hist .empty{border:0;padding:16px 0;color:#6a5f45;font:400 14px/1.5 Inter,sans-serif}
 .st-body{overflow:auto;padding:16px 20px 20px;display:grid;gap:20px;border-top:1px solid rgba(34,32,26,.12)}
 .st-body fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}
 .st-body legend{font:600 12px/1.4 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a1f1f;padding:0;margin-bottom:6px}
@@ -770,7 +778,7 @@ button.danger:hover{background:var(--bad);color:#111}
 .saran button:hover{background:#932727;color:#fff3d6}
 .saran button:disabled{opacity:.5;cursor:default}
 .saran.sent button{display:none}
-.overlay.chapter .skip{position:absolute;bottom:18px;left:0;right:0;font-size:12px;color:#8a8f9c}
+.overlay.chapter .skip{position:absolute;bottom:18px;left:0;right:0;font-size:13px;color:#8a8f9c}
 .skip kbd{font:500 11px/1 "JetBrains Mono",monospace;border:1px solid rgba(233,230,223,.28);border-radius:4px;padding:3px 5px;color:#b5b9c4;margin-right:4px}
 .bignum{display:flex;flex-direction:column;align-items:center;gap:6px}
 .bignum b{font:900 clamp(64px,14vw,120px)/1 "Playfair Display",Georgia,serif;color:var(--accent)}
@@ -784,6 +792,7 @@ button.danger:hover{background:var(--bad);color:#111}
 .mtr .meter{width:120px;flex:none}
 .mtr .meter.elite i{background:#d0563f}
 .mtr b{font:900 24px/1 "Playfair Display",Georgia,serif;color:var(--ink);letter-spacing:0}
+.mtr .dl{font:500 13px/1 Inter,sans-serif;color:#a3a8b4}.mtr .dl.up{color:var(--ok)}.mtr .dl.down{color:var(--bad)}
 .ledger{list-style:none;width:min(580px,100%);display:flex;flex-direction:column;gap:8px;text-align:left}
 .ledger li{display:flex;gap:10px;align-items:baseline;font-size:14px;color:#c9c5bc;line-height:1.5}
 .ledger .t{flex:none;font:600 12px/1 Inter,sans-serif;padding:4px 7px;border-radius:4px}
@@ -812,6 +821,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
   <span class="hx hidden" id="eliteBox"><span class="hl"><span class="long">Tekanan elit</span><span class="short">Elit</span></span><span class="meter elite"><i id="eliteBar"></i></span><b id="eliteNum">0</b></span>
   <span class="hx hidden" id="promBox"><span class="hl"><span class="long">Janji tertunda</span><span class="short">Janji</span></span><b id="promNum">0</b></span>
   <button id="muteBtn" aria-label="Matikan suara" aria-pressed="false" title="Suara"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+  <button id="histBtn" class="hudBtn" aria-label="Riwayat percakapan" title="Riwayat percakapan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg></button>
   <button id="setBtn" class="hudBtn" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
 </div>
 
@@ -1013,6 +1023,20 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
     <div class="st-foot"><button type="button" id="stReset"></button><button type="button" id="stDone"></button></div>
   </div>
 </div>
+<div class="overlay hidden" id="histBox" role="dialog" aria-modal="true" aria-labelledby="hsTitle">
+  <div class="lb">
+    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="hsTitle"></h2><p id="hsNote"></p></div>
+      <button type="button" class="lb-x" id="hsClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ol class="hist" id="hsList" tabindex="0"></ol>
+  </div>
+</div>
+<div class="overlay hidden" id="pauseBox" role="dialog" aria-modal="true" aria-labelledby="psTitle" aria-describedby="psText">
+  <div class="dialog">
+    <h2 id="psTitle"></h2>
+    <p id="psText"></p>
+    <div class="dialog-actions"><button id="psGo"></button></div>
+  </div>
+</div>
 <div class="overlay hidden" id="confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
   <div class="dialog">
     <h2 id="confirmTitle">Ulang dari awal?</h2>
@@ -1051,7 +1075,10 @@ if (LANG === "en") document.title = "Suara Terakhir · The Last Voice";
 // volumes in percent; speed scales how fast dialogue and cards are typed out; calm forces reduced motion
 // (a device that already asks for reduced motion always gets it, see calm())
 const SET_KEY = "suaraTerakhir.atur";
-const SET_DEF = { music:100, sfx:100, voice:100, speed:1, calm:false };
+const SET_DEF = { music:100, sfx:100, voice:100, speed:1, calm:false, vib:true };
+// short buzz on phones (Android; iOS browsers have no vibration API)
+const CAN_VIB = "vibrate" in navigator && matchMedia("(pointer:coarse)").matches;
+function buzz(p){ if (CAN_VIB && SET.vib) try { navigator.vibrate(p); } catch (e) {} }
 const SPEEDS = [.7, 1, 1.6];
 const SET = (() => {
   const o = { ...SET_DEF };
@@ -1613,7 +1640,15 @@ function talk(node){
 // safe: how often the player chose a safe / compromise answer (unlocks the hidden ending), sold: accepted Darsono's offer
 const S = { from:1, run:null, done:new Set(), trust:50, elite:0, cps:3, relaxed:false, mode:"normal", ev:new Set(), promises:[], safe:0, sold:false, flags:{}, allies:0,
             typed:"", targets:[], tags:[], onSubmit:null, timer:null, skip:false, typing:false,
-            name:"", first:"", sapa:"L" };
+            name:"", first:"", sapa:"L", pauseBy:new Set(), hist:[] };
+// several things can pause the game at once (settings, history, a hidden tab); it runs again when all are gone
+Object.defineProperty(S, "paused", { get: () => S.pauseBy.size > 0 });
+function setPause(why, on){
+  on ? S.pauseBy.add(why) : S.pauseBy.delete(why);
+  // a recorded line drives the typing pace, so it stops and starts with the text
+  if (S.paused && A.vo && !A.vo.paused){ A.vo.pause(); A.voHeld = true; }
+  else if (!S.paused && A.voHeld){ A.voHeld = false; if (A.vo && A.vo.src) A.vo.play().catch(() => {}); }
+}
 // ---- mid-chapter checkpoint ----
 // The save holds the chapter-start state plus a log of every card choice and answer since then.
 // Continuing restores the chapter-start state and replays the log instantly (no typing, no waits, no voice),
@@ -1647,7 +1682,7 @@ async function typeOut(node, text, {cps = 32, vol = .5, dur = null, blip = null,
     let ms = 1000 / rate;
     if (!dur && ".,?!:".includes(text[i])) ms += 160 / SET.speed;
     await wait(ms);
-    while (S.paused && !S.skip) await new Promise(r => setTimeout(r, 100)); // settings panel open
+    while (S.paused && !S.skip) await new Promise(r => setTimeout(r, 100)); // a panel is open or the tab is hidden
   }
   node.classList.remove("caret");
 }
@@ -1669,6 +1704,7 @@ async function say(who, text, node, {vo = null, folder = "narator"} = {}){
   const [nm, ...role] = who.split(" · "); const w = $("who"); w.textContent = role.join(" · ");
   const nb = document.createElement("b"); nb.textContent = nm; w.prepend(nb);
   const sp = $("say"); sp.textContent = "";
+  S.hist.push({ nm, role: role.join(" · "), text, me: player }); if (S.hist.length > HIST_MAX) S.hist.shift();
   $("bubble").classList.toggle("me", player);
   $("bubble").classList.add("show"); talk(node);
   S.typing = true; S.skip = false;
@@ -1851,7 +1887,19 @@ async function showBoard(tab = lbTab){
 }
 let lbBack = null;
 // capture phase: while the board is open no key reaches the game (Enter would start or restart it)
+// Tab and Shift+Tab stay inside an open dialog instead of reaching the game behind it
+function trapTab(e, box){
+  if (e.key !== "Tab") return;
+  const f = [...box.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')]
+    .filter(x => !x.disabled && x.getClientRects().length);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1], cur = document.activeElement;
+  if (!box.contains(cur)){ e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && cur === first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && cur === last){ e.preventDefault(); first.focus(); }
+}
 function lbKeys(e){
+  trapTab(e, $("board"));
   if (e.key === "Escape"){ e.preventDefault(); $("lbClose").click(); }
   else if (e.key === "ArrowRight" || e.key === "ArrowLeft"){
     if (!e.target.closest(".lb-tabs")) return;
@@ -1904,18 +1952,21 @@ function renderSettings(){
       <div class="st-seg" role="group" aria-labelledby="stSpeedL">${SPEEDS.map((v, i) => `<button type="button" data-speed="${v}" aria-pressed="${SET.speed === v}">${names[i]}</button>`).join("")}</div></fieldset>
     <fieldset><legend>${_t("Tampilan", "Display")}</legend>
       <label class="st-check"><input type="checkbox" id="stCalm"${SET.calm || deviceCalm ? " checked" : ""}${deviceCalm ? " disabled" : ""}><span>${_t("Kurangi animasi", "Reduce motion")}
-        <small>${deviceCalm ? _t("Sudah diatur oleh perangkatmu.", "Already set by your device.") : _t("Menghentikan gerak latar, hujan, dan transisi.", "Stops background movement, rain and transitions.")}</small></span></label></fieldset>
+        <small>${deviceCalm ? _t("Sudah diatur oleh perangkatmu.", "Already set by your device.") : _t("Menghentikan gerak latar, hujan, dan transisi.", "Stops background movement, rain and transitions.")}</small></span></label>
+      ${CAN_VIB ? `<label class="st-check"><input type="checkbox" id="stVib"${SET.vib ? " checked" : ""}><span>${_t("Getar", "Vibration")}
+        <small>${_t("Getar singkat saat salah ketik dan saat waktu hampir habis.", "A short buzz on a typo and when time is nearly up.")}</small></span></label>` : ""}</fieldset>
     ${$("title").classList.contains("hidden") ? `<fieldset><legend>${_t("Permainan", "Game")}</legend>
       <button type="button" id="stRestart">${_t("Ulang dari awal", "Start over")}</button></fieldset>` : ""}`;
 }
 let stBack = null;
 function stKeys(e){
+  trapTab(e, $("settings"));
   if (e.key === "Escape"){ e.preventDefault(); closeSettings(); }
   if (e.key !== "Tab") e.stopPropagation(); // Enter must not skip dialogue or start the game behind the panel
 }
 function openSettings(){
   stBack = document.activeElement;
-  S.paused = true;
+  setPause("settings", true);
   renderSettings();
   $("settings").classList.remove("hidden");
   document.addEventListener("keydown", stKeys, true);
@@ -1924,7 +1975,7 @@ function openSettings(){
 function closeSettings(){
   $("settings").classList.add("hidden");
   document.removeEventListener("keydown", stKeys, true);
-  S.paused = false;
+  setPause("settings", false);
   const back = stBack && stBack !== document.body && stBack.isConnected ? stBack : !$("title").classList.contains("hidden") ? $("setOpen") : typer;
   back.focus();
 }
@@ -1945,6 +1996,7 @@ $("stBody").addEventListener("click", e => {
   $("stBody").querySelectorAll("[data-speed]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
 });
 $("stBody").addEventListener("change", e => {
+  if (e.target.id === "stVib"){ SET.vib = e.target.checked; saveSet(); if (SET.vib) buzz(20); return; }
   if (e.target.id !== "stCalm") return;
   SET.calm = e.target.checked; saveSet(); applyCalm();
 });
@@ -1954,9 +2006,85 @@ $("stClose").onclick = closeSettings;
 $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
 $("setBtn").onclick = openSettings;
 $("setOpen").onclick = openSettings;
+
+// ---------- conversation history: the last lines, for anything that went by too fast ----------
+const HIST_MAX = 40;
+let hsBack = null;
+function hsKeys(e){
+  trapTab(e, $("histBox"));
+  if (e.key === "Escape"){ e.preventDefault(); closeHist(); }
+  if (e.key !== "Tab" && !e.key.startsWith("Arrow") && !e.key.startsWith("Page") && e.key !== "Home" && e.key !== "End") e.stopPropagation();
+}
+function openHist(){
+  hsBack = document.activeElement;
+  setPause("hist", true);
+  const list = $("hsList");
+  list.innerHTML = S.hist.length ? "" : `<li class="empty">${_t("Belum ada percakapan.", "No conversation yet.")}</li>`;
+  for (const h of S.hist){
+    const li = document.createElement("li"); if (h.me) li.className = "me";
+    const b = document.createElement("b"); b.textContent = h.nm; li.appendChild(b);
+    if (h.role){ const r = document.createElement("span"); r.textContent = h.role; li.appendChild(r); }
+    const t = document.createElement("p"); t.textContent = h.text; li.appendChild(t);
+    list.appendChild(li);
+  }
+  $("histBox").classList.remove("hidden");
+  list.scrollTop = list.scrollHeight;
+  document.addEventListener("keydown", hsKeys, true);
+  $("hsClose").focus();
+}
+function closeHist(){
+  $("histBox").classList.add("hidden");
+  document.removeEventListener("keydown", hsKeys, true);
+  setPause("hist", false);
+  (hsBack && hsBack !== document.body && hsBack.isConnected ? hsBack : typer).focus();
+}
+$("hsTitle").textContent = _t("Riwayat percakapan", "Conversation history");
+$("hsNote").textContent = _t(`${HIST_MAX} kalimat terakhir. Permainan berhenti sejenak selama panel ini terbuka.`, `The last ${HIST_MAX} lines. The game pauses while this panel is open.`);
+$("hsList").setAttribute("aria-label", _t("Kalimat terakhir", "Recent lines"));
+$("hsClose").setAttribute("aria-label", _t("Tutup riwayat", "Close history"));
+$("hsClose").onclick = closeHist;
+$("histBox").addEventListener("click", e => { if (e.target === $("histBox")) closeHist(); });
+$("histBtn").onclick = openHist;
+
+// ---------- leaving the tab or app pauses the game, so the answer clock does not run out while you are away ----------
+let psBack = null;
+function psKeys(e){
+  trapTab(e, $("pauseBox"));
+  if (e.key === "Enter" || e.key === "Escape" || e.key === " "){ e.preventDefault(); resumeTab(); }
+  if (e.key !== "Tab") e.stopPropagation();
+}
+function resumeTab(){
+  if ($("pauseBox").classList.contains("hidden")) return;
+  $("pauseBox").classList.add("hidden");
+  document.removeEventListener("keydown", psKeys, true);
+  if (A.ctx && A.ctx.state === "suspended") A.ctx.resume();
+  setPause("tab", false);
+  (psBack && psBack !== document.body && psBack.isConnected ? psBack : typer).focus();
+}
+$("psTitle").textContent = _t("Permainan dijeda", "Game paused");
+$("psText").textContent = _t("Waktu menjawab dan suara berhenti selama kamu pergi.", "The answer clock and the sound stopped while you were away.");
+$("psGo").innerHTML = _t("Lanjutkan <kbd>Enter</kbd>", "Resume <kbd>Enter</kbd>");
+$("psGo").onclick = resumeTab;
+document.addEventListener("visibilitychange", () => {
+  const playing = $("title").classList.contains("hidden");
+  if (document.hidden){
+    if (A.ctx && A.ctx.state === "running") A.ctx.suspend();
+    if (A.vo && !A.vo.paused){ A.vo.pause(); A.voHeld = true; }
+    if (playing && $("pauseBox").classList.contains("hidden")){
+      psBack = document.activeElement;
+      setPause("tab", true);
+      $("pauseBox").classList.remove("hidden");
+      document.addEventListener("keydown", psKeys, true);
+      $("psGo").focus();
+    }
+  } else if (!playing){
+    // title screen: nothing to pause, the music simply comes back
+    if (A.ctx && A.ctx.state === "suspended") A.ctx.resume();
+  }
+});
 $("card").addEventListener("click", e => { if (e.target.closest("#myBoardBtn")) openBoard(); });
 document.addEventListener("pointerdown", e => {
-  if (e.target.closest("#settings")) return;
+  if (e.target.closest("#settings,#histBox,#pauseBox,#confirmBox")) return;
   if (S.typing) S.skip = true;
   if (!e.target.closest("button,label,input,textarea,.lb")) typer.focus();
 });
@@ -2169,14 +2297,15 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
     S.start = performance.now(); typer.focus();
     if (timeLimit && !S.relaxed){
       tb.style.visibility = "visible";
-      let end = performance.now() + timeLimit * 1000;
+      let end = performance.now() + timeLimit * 1000, buzzed = false;
       S.timer = setInterval(() => {
-        // settings panel open: the clock and the answer's typing time both stand still
+        // paused (a panel is open or the tab is hidden): the clock and the answer's typing time both stand still
         if (S.paused){ end += 50; S.start += 50; return; }
         const left = (end - performance.now()) / (timeLimit * 1000);
         $("timerBar").style.width = Math.max(0, left * 100) + "%";
         $("timerBar").style.background = left < .25 ? "var(--bad)" : left < .5 ? "var(--accent)" : "var(--ok)";
         tb.classList.toggle("low", left < .25);
+        if (left < .25 && !buzzed){ buzzed = true; buzz([40, 80, 40]); }
         if (left <= 0){ clearInterval(S.timer); finish(null); }
       }, 50);
     }
@@ -2212,7 +2341,7 @@ typer.addEventListener("input", () => {
     const k = S.typed.length - 1, target = S.targets[bestTarget()];
     const wrong = S.typed[k] !== target[k];
     // correct keys play a recorded keystroke; a wrong key still gets the dull synth click
-    if (wrong) click(.55, true); else typingKey();
+    if (wrong){ click(.55, true); buzz(15); } else typingKey();
     recKey(!wrong);
   }
   render();
@@ -2404,8 +2533,11 @@ async function switchScene(scene, extra, track){
   setScene(scene, extra); music(track);
   stageWait();
 }
-function metersHTML(){
-  let h = `<div class="meters-end"><div class="mtr">${_t("Kepercayaan", "Trust")}<span class="meter"><i style="width:${S.trust}%"></i></span><b>${S.trust}</b></div>`;
+// from: trust at the start of the chapter, to show how much this chapter moved it
+function metersHTML(from = null){
+  const d = from === null ? 0 : S.trust - from;
+  const dl = d ? `<span class="dl ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${Math.abs(d)} ${_t("di bab ini", "this chapter")}</span>` : "";
+  let h = `<div class="meters-end"><div class="mtr">${_t("Kepercayaan", "Trust")}<span class="meter"><i style="width:${S.trust}%"></i></span><b>${S.trust}</b>${dl}</div>`;
   if (!$("eliteBox").classList.contains("hidden")) h += `<div class="mtr">${_t("Tekanan Elit", "Elite Pressure")}<span class="meter elite"><i style="width:${S.elite}%"></i></span><b>${S.elite}</b></div>`;
   if (!$("promBox").classList.contains("hidden")) h += `<div class="mtr">${_t("Janji Tertunda", "Pending Promises")}<b>${S.promises.length}</b></div>`;
   return h + `</div>`;
@@ -2428,7 +2560,7 @@ async function chapterEnd(n, ends, next, forceKey, voBase = "bab" + n){
   const parts = [{tag:"h2", text:_t(`Bab ${n} Selesai`, `Chapter ${n} Complete`)}, {tag:"div", cls:"headline", text:headline}, {tag:"p", cls:"story", text:sub}];
   if (next) parts.push({tag:"p", cls:"next", text:_t(`Bersambung ke Bab ${n + 1}: ${next}.`, `Continued in Chapter ${n + 1}: ${next}.`)});
   await card({ vo:`${voBase}_akhir_${key}`, mark:n, btn: next ? _t(`Lanjut ke Bab ${n + 1}`, `Go to Chapter ${n + 1}`) : _t("Lanjut", "Continue"), parts,
-    after: metersHTML() + ledgerHTML() + statsHTML(ST, _t(`Statistik mengetik Bab ${n}`, `Typing stats, Chapter ${n}`)) });
+    after: metersHTML(RP.base ? RP.base.trust : null) + ledgerHTML() + statsHTML(ST, _t(`Statistik mengetik Bab ${n}`, `Typing stats, Chapter ${n}`)) });
   statsReset();
 }
 
@@ -2732,7 +2864,7 @@ if (LANG === "en"){
     [".mode:nth-child(1) b", "Relaxed"], [".mode:nth-child(1) small", "No time limit. Enjoy the story."],
     [".mode:nth-child(2) small", "Three answers, generous timing."],
     [".mode:nth-child(3) b", "Hard"], [".mode:nth-child(3) small", "Tricky answers, tighter timing."],
-    ["#startBtn", "Start Playing <kbd>Enter</kbd>"], ["#boardBtn", "Leaderboard"], ["#setOpen", "Settings"], ["#setBtn", "Settings", "aria-label"], ["#setBtn", "Settings", "title"],
+    ["#startBtn", "Start Playing <kbd>Enter</kbd>"], ["#boardBtn", "Leaderboard"], ["#setOpen", "Settings"], ["#setBtn", "Settings", "aria-label"], ["#setBtn", "Settings", "title"], ["#histBtn", "Conversation history", "aria-label"], ["#histBtn", "Conversation history", "title"],
     ["#title .credit", "Prologue, 6 chapters, and one hidden chapter · Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0"],
     ["#title .ticker .tag", "BREAKING NEWS"],
     ["#nameCard .id-head small", "Republic of Sendaru"], ["#idTitle", "House Member ID Card"],
@@ -3368,6 +3500,7 @@ function askReset(){
   const close = () => { box.classList.add("hidden"); document.removeEventListener("keydown", onKey, true); typer.focus(); };
   // capture phase: keep Enter/Escape away from the game while the dialog is open
   const onKey = e => {
+    trapTab(e, box);
     if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); $("confirmNo").click(); }
     else if (e.key === "Enter"){ e.stopPropagation(); }
   };
