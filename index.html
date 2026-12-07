@@ -135,6 +135,17 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .p.hijab .h::before{content:"";position:absolute;inset:-3px -3px -6px;border-radius:50% 50% 42% 42%;border:4px solid var(--hj,#3a4a5a);border-bottom-width:7px}
 /* a dark vignette around every scene keeps the eye on the middle */
 #vig{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 75% 70% at 50% 42%,transparent 55%,rgba(4,5,8,.55))}
+/* stage reactions after an answer: a red edge (elite pressure up, media spin) or a warm spotlight (trust up a lot) */
+#vig::before,#vig::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none}
+#vig::before{background:radial-gradient(ellipse 45% 55% at 50% 40%,rgba(255,214,140,.22),transparent 70%)}
+#vig::after{background:radial-gradient(ellipse 80% 75% at 50% 45%,transparent 45%,rgba(176,28,28,.5))}
+#vig.glow::before{animation:vigGlow 1.6s ease-out}
+#vig.hit::after{animation:vigHit .9s ease-out}
+@keyframes vigGlow{25%{opacity:1}100%{opacity:0}}
+@keyframes vigHit{12%{opacity:1}100%{opacity:0}}
+#scene.shake{animation:shake .38s ease-out}
+@keyframes shake{20%{translate:-4px 1px}40%{translate:3px -1px}60%{translate:-2px 1px}80%{translate:1px 0}}
+@media (prefers-reduced-motion:reduce){#scene.shake{animation:none}}
 /* standing fan, the kind in every government office: the grille turns slowly */
 .kipas{width:46px;height:120px}
 .kipas::before{content:"";position:absolute;left:21px;top:40px;width:4px;bottom:6px;background:#2a2622}
@@ -2560,6 +2571,7 @@ async function question(item, F){
   if (delta >= 6 && room) sfx("sorak", .4); else if (delta > 0) sfx("naik", .35);
   else if (delta <= -6 && room) sfx("huu", .4); else if (delta < 0) sfx("turun", .35);
   if (newEv) sfx("bukti", .7, {delay:.3});
+  if (twisted || (de > 0 && !$("eliteBox").classList.contains("hidden"))) react("hit"); else if (delta >= 6) react("glow");
   let html = `<div class="result">${line}`;
   if (twisted) html += `<div class="twist"><span>${_t("Plintiran media", "Media spin")}</span>"${htmlEsc(twisted)}"</div>`;
   html += `<div class="deltas"><span class="${delta >= 0 ? "delta-up" : "delta-down"}">${_t("Kepercayaan", "Trust")} ${delta >= 0 ? "+" : ""}${delta}</span>`;
@@ -2599,6 +2611,13 @@ function resultHold(chars){
     // armed a moment later, so the Enter that sent the answer cannot also skip what it caused
     const arm = setTimeout(() => { document.addEventListener("keydown", onKey, true); document.addEventListener("pointerdown", onTap, true); }, 400);
   });
+}
+// restartable one-shot classes on the stage; "Kurangi animasi" drops the shake, the light change stays
+function react(kind){
+  if (replaying()) return;
+  const v = $("vig"); v.classList.remove("hit", "glow"); void v.offsetWidth; v.classList.add(kind);
+  setTimeout(() => v.classList.remove(kind), 1700);
+  if (kind === "hit"){ const sc = $("scene"); sc.classList.remove("shake"); void sc.offsetWidth; sc.classList.add("shake"); setTimeout(() => sc.classList.remove("shake"), 450); }
 }
 async function runForum(items, F){
   if (F.zoom) $("world").classList.add("zoom");
