@@ -18,6 +18,14 @@
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0f14">
+<!-- installable app (PWA): add to home screen, opens full screen, works offline after the first visit -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Suara Terakhir">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="adegan.css">
@@ -2889,6 +2897,8 @@ document.querySelectorAll("#langSw button").forEach(b => {
 });
 
 buildHall(); buildFlood(); buildStages();
+// offline support (sw.js); http(s) only, so opening the file straight from disk still works
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 $("muteBtn").onclick = () => {
   A.on = !A.on;
   if (A.master) A.master.gain.value = A.on ? 1 : 0;

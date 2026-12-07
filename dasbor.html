@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dasbor · Suara Terakhir</title>
+<meta name="theme-color" content="#0d0f14">
+<link rel="icon" href="ikon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14; --panel:#151922; --raised:#1b202b; --ink:#e9e6df; --ink2:#b5b9c4; --muted:#8a8f9c;
+  --line:rgba(233,230,223,.09); --line2:rgba(233,230,223,.16); --accent:#f2c14e; --bad:#ff6b6b;
+  /* two-series chart colors: slots 1 and 2 of the validated dark categorical palette */
+  --s1:#338ced; --s2:#e76624;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:24px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+h1{margin:0;font:700 28px/1.2 "Playfair Display",Georgia,serif}
+h1 small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--muted);margin-bottom:4px}
+h2{margin:0 0 4px;font:600 16px/1.4 Inter,sans-serif}
+.sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+.bar-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;min-height:36px;color:var(--ink2);font-size:13px}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.ghost{border:1px solid var(--line2);background:none;border-radius:8px;padding:8px 14px;min-height:36px;color:var(--ink2);font-size:13px}
+.ghost:hover,.seg button:hover{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;gap:16px}
+.tiles{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.two{grid-template-columns:3fr 2fr;margin-bottom:16px}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+.tile .lbl{font-size:13px;color:var(--muted)}
+.tile .val{font:600 32px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:6px}
+.tile .note{font-size:13px;color:var(--ink2);margin-top:2px}
+/* horizontal bars: label, track, value */
+.hbars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hbars li{display:grid;grid-template-columns:minmax(96px,150px) 1fr 88px;align-items:center;gap:12px}
+.hbars .nm{font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbars .tr{height:14px;border-radius:0 4px 4px 0;background:rgba(233,230,223,.05)}
+.hbars .fl{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--accent)}
+.hbars .v{font:500 13px/1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.hbars.stack li{grid-template-columns:1fr 72px;row-gap:6px}
+.hbars.stack .nm{grid-column:1 / -1}
+.hbars .v small{color:var(--muted);font-size:12px;margin-left:4px}
+/* daily chart */
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:6px;border-radius:1px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--raised);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px}
+.tip b{display:block;font-weight:600;margin-bottom:2px}
+.tip span{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.tip i{width:8px;height:8px;border-radius:50%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.saran{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.saran li{padding:14px 0;border-bottom:1px solid var(--line)}
+.saran li:last-child{border-bottom:0}
+.saran p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.saran small{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:13px;margin:0}
+/* key form */
+.login{max-width:420px;margin:12vh auto 0}
+.login label{display:block;font-size:13px;color:var(--ink2);margin:16px 0 6px}
+.login input[type=password]{width:100%;padding:10px 12px;min-height:44px;background:var(--bg);border:1px solid var(--line2);border-radius:8px}
+.login .row{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:13px;color:var(--ink2)}
+.cta{border:0;background:var(--accent);color:#1a1407;font-weight:600;border-radius:8px;padding:10px 18px;min-height:44px}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin:8px 0 0}
+.hidden{display:none!important}
+.status{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<form class="card login" id="login">
+  <h1><small>Suara Terakhir</small>Dasbor pemilik</h1>
+  <p class="sub" style="margin-top:8px">Masukkan kunci admin (ADMIN_KEY) yang kamu pasang di Worker.</p>
+  <label for="key">Kunci admin</label>
+  <input type="password" id="key" autocomplete="current-password" required>
+  <label class="row" for="remember" style="margin:12px 0 16px"><input type="checkbox" id="remember"> Ingat di browser ini</label>
+  <button class="cta" type="submit">Buka dasbor</button>
+  <p class="err" id="loginErr" role="alert"></p>
+</form>
+
+<main id="dash" class="hidden">
+  <header>
+    <h1><small>Suara Terakhir</small>Jejak pemain</h1>
+    <div class="bar-ctl">
+      <div class="seg" role="group" aria-label="Rentang waktu">
+        <button type="button" data-hari="7">7 hari</button><button type="button" data-hari="30">30 hari</button><button type="button" data-hari="90">90 hari</button><button type="button" data-hari="0">Semua</button>
+      </div>
+      <button type="button" class="ghost" id="refresh">Muat ulang</button>
+      <button type="button" class="ghost" id="logout">Keluar</button>
+    </div>
+  </header>
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <section class="grid tiles" id="tiles" aria-label="Ringkasan"></section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Sampai bab berapa</h2>
+      <p class="sub">Jumlah permainan yang membuka tiap bab, dibanding permainan baru. Pemain yang memilih bab lewat menu juga terhitung.</p>
+      <ul class="hbars" id="funnel"></ul>
+    </div>
+    <div class="card">
+      <h2>Ending yang dicapai</h2>
+      <p class="sub">Satu hitungan per permainan untuk tiap ending.</p>
+      <ul class="hbars stack" id="endings"></ul>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Per hari</h2>
+    <p class="sub">Paling banyak 60 hari terakhir. Arahkan kursor ke grafik untuk angka per hari.</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Permainan baru</span><span><i style="background:var(--s2)"></i>Sampai ending</span></div>
+    <div class="chart" id="daily"></div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Skor terkirim per mode</h2>
+      <p class="sub">Dari papan skor. Rata-rata dibulatkan.</p>
+      <div id="scores"></div>
+      <h2 style="margin-top:24px">Mode dan bahasa</h2>
+      <p class="sub">Permainan baru menurut pilihan di layar judul.</p>
+      <div id="modes"></div>
+    </div>
+    <div class="card">
+      <h2>Kotak saran</h2>
+      <p class="sub">50 pesan terbaru di rentang ini.</p>
+      <ul class="saran" id="saran"></ul>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+// ?api=local points at `wrangler dev --port 8788` for testing
+const API = new URLSearchParams(location.search).get("api") === "local" ? "http://localhost:8788" : "https://suara-terakhir-api.rozzanalfachry99.workers.dev";
+const KEY_NAME = "suaraTerakhir.adminKey";
+const $ = id => document.getElementById(id);
+const fmt = n => (+n || 0).toLocaleString("id-ID");
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MODE = { santai:"Santai", normal:"Normal", sulit:"Sulit" };
+const LANG = { id:"Indonesia", en:"Inggris" };
+let key = sessionStorage.getItem(KEY_NAME) || localStorage.getItem(KEY_NAME) || "";
+let hari = 30;
+
+async function load(){
+  $("status").textContent = "Memuat…";
+  let r;
+  try { r = await fetch(`${API}/dasbor?hari=${hari}`, { headers: { Authorization: "Bearer " + key } }); }
+  catch (e){ $("status").textContent = "Tidak bisa menghubungi server. Coba lagi sebentar."; return; }
+  if (r.status === 401){ logout("Kunci salah. Periksa lagi ADMIN_KEY di Worker."); return; }
+  if (r.status === 429){ $("status").textContent = "Terlalu banyak percobaan dari jaringan ini. Coba lagi dalam satu jam."; $("loginErr").textContent = $("status").textContent; return; }
+  if (!r.ok){ $("status").textContent = "Server error (" + r.status + ")."; return; }
+  const d = await r.json();
+  $("login").classList.add("hidden"); $("dash").classList.remove("hidden");
+  render(d);
+  $("status").textContent = "Diperbarui " + new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" }) + (hari ? ` · ${hari} hari terakhir` : " · semua waktu");
+}
+
+function render(d){
+  const started = d.mulai.reduce((a, r) => a + r.n, 0);
+  const tamat = d.tamat; // different runs that reached any ending
+  const scores = d.skor.reduce((a, r) => a + r.n, 0);
+  const bab1 = (d.bab.find(b => b.bab === 1) || {}).n || 0;
+  $("tiles").innerHTML = [
+    ["Permainan baru", fmt(started), `${fmt(bab1)} sampai Bab 1`],
+    ["Sampai ending", fmt(tamat), "permainan yang menamatkan Bab 6"],
+    ["Tingkat tamat", pct(tamat, started) + "%", "ending dibanding permainan baru"],
+    ["Skor terkirim", fmt(scores), "masuk papan skor"]
+  ].map(([l, v, n]) => `<div class="card tile"><div class="lbl">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join("");
+
+  // funnel, relative to new games
+  const maxB = Math.max(started, ...d.bab.map(b => b.n), 1);
+  $("funnel").innerHTML = d.bab.length ? d.bab.map(b =>
+    `<li><span class="nm">Bab ${b.bab}</span><span class="tr"><span class="fl" style="width:${b.n / maxB * 100}%"></span></span><span class="v">${fmt(b.n)}<small>${pct(b.n, started)}%</small></span></li>`).join("")
+    : `<li><p class="empty">Belum ada data di rentang ini.</p></li>`;
+
+  const maxE = Math.max(...d.akhir.map(e => e.n), 1), endSum = d.akhir.reduce((a, e) => a + e.n, 0);
+  $("endings").innerHTML = d.akhir.length ? d.akhir.map(e =>
+    `<li><span class="nm" title="${esc(e.akhir)}">${esc(e.akhir)}</span><span class="tr"><span class="fl" style="width:${e.n / maxE * 100}%"></span></span><span class="v">${fmt(e.n)}<small>${pct(e.n, endSum)}%</small></span></li>`).join("")
+    : `<li><p class="empty">Belum ada yang sampai ending.</p></li>`;
+
+  daily(d.harian, d.days);
+
+  $("scores").innerHTML = d.skor.length ? `<table><thead><tr><th>Mode</th><th class="n">Skor</th><th class="n">KPM</th><th class="n">Akurasi</th><th class="n">Percaya</th><th class="n">Tertinggi</th></tr></thead><tbody>${
+    d.skor.map(s => `<tr><td>${MODE[s.mode] || esc(s.mode)}</td><td class="n">${fmt(s.n)}</td><td class="n">${s.kpm}</td><td class="n">${s.akurasi}%</td><td class="n">${s.kepercayaan}</td><td class="n">${fmt(s.top)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="empty">Belum ada skor di rentang ini.</p>`;
+
+  $("modes").innerHTML = d.mulai.length ? `<table><thead><tr><th>Mode</th><th>Bahasa</th><th class="n">Permainan</th><th class="n">Porsi</th></tr></thead><tbody>${
+    [...d.mulai].sort((a, b) => b.n - a.n).map(m => `<tr><td>${MODE[m.mode] || "Tidak tercatat"}</td><td>${LANG[m.lang] || esc(m.lang)}</td><td class="n">${fmt(m.n)}</td><td class="n">${pct(m.n, started)}%</td></tr>`).join("")}</tbody></table>`
+    : `<p class="empty">Belum ada permainan baru di rentang ini.</p>`;
+
+  $("saran").innerHTML = d.saran.length ? d.saran.map(s => `<li><p>${esc(s.pesan)}</p><small>${esc(s.nama || "Tanpa nama")} · ${new Date(s.created_date).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })}${s.akhir ? " · " + esc(s.akhir) : ""}${s.mode ? " · " + (MODE[s.mode] || esc(s.mode)) : ""}</small></li>`).join("")
+    : `<li><p class="empty">Belum ada saran.</p></li>`;
+}
+
+// two lines on one count axis, with a crosshair tooltip
+function daily(rows, days){
+  const box = $("daily");
+  // fill missing days with zero so the x axis is real time
+  const n = Math.min(days || 60, 60), byDay = Object.fromEntries(rows.map(r => [r.d, r]));
+  const pts = [];
+  for (let i = n - 1; i >= 0; i--){
+    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    pts.push({ d, mulai: byDay[d] ? byDay[d].mulai : 0, tamat: byDay[d] ? byDay[d].tamat : 0 });
+  }
+  const W = 1000, H = 240, L = 40, R = 12, T = 12, B = 28;
+  const top = Math.max(4, ...pts.map(p => p.mulai));
+  const step = Math.ceil(top / 4), yMax = step * 4;
+  const x = i => L + (pts.length === 1 ? 0 : i * (W - L - R) / (pts.length - 1));
+  const y = v => T + (H - T - B) * (1 - v / yMax);
+  let g = "";
+  for (let v = 0; v <= yMax; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e9e6df" stroke-opacity="${v ? .07 : .18}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" fill="#8a8f9c" font-size="12">${v}</text>`;
+  const every = Math.ceil(pts.length / 8);
+  pts.forEach((p, i) => { const last = i === pts.length - 1; if ((i % every === 0 && pts.length - 1 - i >= every / 2) || last) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" fill="#8a8f9c" font-size="12">${new Date(p.d + "T00:00").toLocaleDateString("id-ID", { day:"numeric", month:"short" })}</text>`; });
+  const line = k => pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");
+  g += `<path d="${line("mulai")}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<path d="${line("tamat")}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<line id="cx" y1="${T}" y2="${H - B}" stroke="#e9e6df" stroke-opacity=".3" visibility="hidden"/>`;
+  g += `<circle id="c1" r="4" fill="var(--s1)" stroke="#151922" stroke-width="2" visibility="hidden"/><circle id="c2" r="4" fill="var(--s2)" stroke="#151922" stroke-width="2" visibility="hidden"/>`;
+  const total = pts.reduce((a, p) => a + p.mulai, 0);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Permainan baru dan permainan yang sampai ending per hari, ${pts.length} hari, total ${total} permainan baru">${g}<rect id="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/></svg><div class="tip hidden" id="tip"></div>`;
+  const svg = box.querySelector("svg"), tip = $("tip");
+  const show = i => {
+    const p = pts[i], X = x(i);
+    for (const [id, a, b] of [["cx", "x1", X], ["cx", "x2", X]]) svg.querySelector("#" + id).setAttribute(a, b);
+    svg.querySelector("#c1").setAttribute("cx", X); svg.querySelector("#c1").setAttribute("cy", y(p.mulai));
+    svg.querySelector("#c2").setAttribute("cx", X); svg.querySelector("#c2").setAttribute("cy", y(p.tamat));
+    ["cx", "c1", "c2"].forEach(id => svg.querySelector("#" + id).setAttribute("visibility", "visible"));
+    const s = svg.getBoundingClientRect().width / W;
+    tip.style.left = Math.min(Math.max(X * s, 70), svg.getBoundingClientRect().width - 70) + "px";
+    tip.style.top = y(Math.max(p.mulai, p.tamat)) * s + "px";
+    tip.innerHTML = `<b>${new Date(p.d + "T00:00").toLocaleDateString("id-ID", { weekday:"short", day:"numeric", month:"short" })}</b><span><i style="background:var(--s1)"></i>Permainan baru: ${p.mulai}</span><span><i style="background:var(--s2)"></i>Sampai ending: ${p.tamat}</span>`;
+    tip.classList.remove("hidden");
+  };
+  const hide = () => { tip.classList.add("hidden"); ["cx", "c1", "c2"].forEach(id => svg.querySelector("#" + id).setAttribute("visibility", "hidden")); };
+  svg.querySelector("#hit").addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * W;
+    show(Math.max(0, Math.min(pts.length - 1, Math.round((vx - L) / ((W - L - R) / Math.max(1, pts.length - 1))))));
+  });
+  svg.querySelector("#hit").addEventListener("pointerleave", hide);
+}
+
+function logout(msg = ""){
+  key = ""; sessionStorage.removeItem(KEY_NAME); localStorage.removeItem(KEY_NAME);
+  $("dash").classList.add("hidden"); $("login").classList.remove("hidden");
+  $("loginErr").textContent = msg; $("key").value = ""; $("key").focus();
+}
+function setRange(h){
+  hari = h;
+  document.querySelectorAll("[data-hari]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.hari === h)));
+}
+$("login").addEventListener("submit", e => {
+  e.preventDefault();
+  key = $("key").value.trim(); $("loginErr").textContent = "";
+  ($("remember").checked ? localStorage : sessionStorage).setItem(KEY_NAME, key);
+  load();
+});
+document.querySelectorAll("[data-hari]").forEach(b => b.onclick = () => { setRange(+b.dataset.hari); load(); });
+$("refresh").onclick = load;
+$("logout").onclick = () => logout();
+setRange(hari);
+if (key) load(); else $("key").focus();
+</script>
+</body>
+</html>

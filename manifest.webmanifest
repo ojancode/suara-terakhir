@@ -1,0 +1,19 @@
+{
+  "name": "Suara Terakhir",
+  "short_name": "Suara Terakhir",
+  "description": "Gim mengetik tentang keberanian bersuara. Kamu anggota dewan baru, dan setiap kata yang kamu ketik akan diucapkan, dicatat, dan ditagih.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
