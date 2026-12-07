@@ -948,6 +948,7 @@ const ENDINGS = {
     p2:"The Round Table still stands. But in a small newsroom, Nadia still keeps all your evidence." }
 };
 function endingKey(){
+  if (UJI && UJI.end) return UJI.end; // test mode (index.html)
   if (S.sold) return "kursi";
   // Chapter 9 was played: the decision there settles the ending
   if (S.vp === "tolak") return "fajar";

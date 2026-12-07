@@ -604,7 +604,8 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #title .replay{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:12px;font:500 13px/1.4 var(--cv-sans);color:#dce1e8}
 #title .replay #foundCount{flex-basis:100%;text-align:center;color:var(--cv-gold);font-weight:600}
 #title .replay select{min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid rgba(246,242,233,.28);background:rgba(10,13,18,.85);color:#f6f2e9;font:500 13px/1 var(--cv-sans)}
-#title .replay select:focus-visible{outline:2px solid var(--cv-gold);outline-offset:2px}
+#title .replay input{width:64px;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid rgba(246,242,233,.28);background:rgba(10,13,18,.85);color:#f6f2e9;font:500 13px/1 var(--cv-sans)}
+#title .replay select:focus-visible,#title .replay input:focus-visible{outline:2px solid var(--cv-gold);outline-offset:2px}
 #title .replay small{flex-basis:100%;text-align:center;font-size:13px;color:#aab1bc}
 #restoreBox p{font:500 15px/1.5 Inter,sans-serif;color:var(--ink2)}
 /* ending card: endings found so far + share */
@@ -1830,6 +1831,9 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && S.typing){ 
 // The game's API is a Cloudflare Worker (folder suara-terakhir-api): leaderboard, suggestion box and
 // anonymous chapter progress. It only answers pages listed in its ALLOWED_ORIGINS.
 const API = "https://suara-terakhir-api.rozzanalfachry99.workers.dev";
+// Test mode (add ?uji to the URL): the title screen offers every chapter, Bab 7 included, every ending, and the starting trust.
+// Nothing goes to the API (no run token, progress or score), endings found are not remembered, and the checkpoint is kept apart.
+const UJI = new URLSearchParams(location.search).has("uji") ? { end:null, trust:50 } : null;
 // suggestion box on the ending screen; read the messages with wrangler (there is no public list)
 const SARAN_URL = API + "/saran";
 // keys typed in the box must not reach the card's Enter handler, which would restart the game
@@ -1855,6 +1859,7 @@ $("card").addEventListener("submit", async e => {
 // carry no name: the run, the chapter reached, the ending, the mode and the language.
 function startRun(){
   S.run = null;
+  if (UJI) return;
   fetch(API + "/mulai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:S.mode, lang:LANG})})
     .then(r => r.ok ? r.json() : null).then(d => {
       if (!d || typeof d.token !== "string") return;
@@ -1888,6 +1893,7 @@ let lbMine = null; // this run's row, highlighted on the board
 let lbSending = null; // this run's score request; the board waits for it so the new row is in the list
 // called from ending(); returns {row, sent: Promise<string status>} or null when the run does not qualify
 function submitScore(akhir){
+  if (UJI) return null;
   logProgress("akhir", {akhir});
   if (!finishedAll()) return null;
   const { wpm, acc } = typingNums(ALL);
@@ -2737,7 +2743,7 @@ async function chapterEnd(n, ends, next, forceKey, voBase = "bab" + n){
 }
 
 // ---- checkpoint: the game is long, so each chapter start is saved in this browser ----
-const SAVE_KEY = "suara-terakhir-simpanan-2"; // -2: the chapters were renumbered (8 became 6), so old checkpoints no longer fit
+const SAVE_KEY = "suara-terakhir-simpanan-2" + (UJI ? "-uji" : ""); // -2: the chapters were renumbered (8 became 6), so old checkpoints no longer fit
 // chapter start: the state is copied (later answers must not change it) and the step log starts empty
 function saveGame(n){
   RP.base = JSON.parse(JSON.stringify({ n, name:S.name, sapa:S.sapa, mode:S.mode, cps:S.cps, trust:S.trust, elite:S.elite,
@@ -2799,6 +2805,7 @@ const CHAPTER_TITLES = [
   ["Debat Nasional", "National Debate"], ["Sidang Terbuka", "Open Session"], ["Suara Terakhir", "The Last Voice"]
 ];
 (function replayRow(){
+  if (UJI) return ujiRow();
   const found = endingsFound(); if (!found.length) return;
   $("foundCount").textContent = _t(`Ending ditemukan: ${found.length} dari ${ENDING_ORDER.length}`, `Endings found: ${found.length} of ${ENDING_ORDER.length}`);
   $("babLbl").textContent = _t("Mulai dari", "Start from");
@@ -2808,6 +2815,19 @@ const CHAPTER_TITLES = [
   $("babSel").onchange = () => $("babNote").classList.toggle("hidden", $("babSel").value === "1");
   $("replayRow").classList.remove("hidden");
 })();
+
+function ujiRow(){
+  const ch = [...CHAPTER_TITLES, ["Suara Kedua", "The Second Voice"]].map(([id, en], i) =>
+    `<option value="${i + 1}">${_t(`Bab ${i + 1}: ${id}`, `Chapter ${i + 1}: ${en}`)}</option>`).join("");
+  const en = ENDING_ORDER.map(k => `<option value="e:${k}">${ENDINGS[k].title}</option>`).join("");
+  $("foundCount").textContent = _t("Mode uji: skor dan jejak tidak dikirim", "Test mode: no score or progress is sent");
+  $("babLbl").textContent = _t("Mulai dari", "Start from");
+  $("babSel").innerHTML = `<optgroup label="${_t("Bab", "Chapters")}">${ch}</optgroup><optgroup label="${_t("Langsung ke ending", "Straight to an ending")}">${en}</optgroup>`;
+  $("babNote").insertAdjacentHTML("beforebegin", `<label for="ujiTrust">${_t("Kepercayaan awal", "Starting trust")}</label><input id="ujiTrust" type="number" min="0" max="100" value="50">`);
+  $("babNote").textContent = _t("Bab 1 tetap memutar Prolog kecuali dilewati.", "Chapter 1 still plays the Prologue unless skipped.");
+  $("babNote").classList.remove("hidden");
+  $("replayRow").classList.remove("hidden");
+}
 
 // Ending card extras: marks the ending as found, lists all of them (unfound ones stay hidden) and offers a share image.
 // Called from ending() in cerita.js / cerita.en.js after statsReset(), so ALL holds the whole game.
@@ -2822,7 +2842,8 @@ const ENDING_HINT = {
   kursi:     ["Saat siaran terakhir diminta berhenti, turuti saja.", "When the last broadcast is told to stop, simply obey."]
 };
 function endExtrasHTML(key, lb){
-  const found = markEnding(key), { wpm, acc } = typingNums(ALL);
+  // test mode shows the ending as found without remembering it
+  const found = UJI ? ENDING_ORDER.filter(k => k === key || endingsFound().includes(k)) : markEnding(key), { wpm, acc } = typingNums(ALL);
   S.result = { title:ENDINGS[key].title, skor: lb ? lb.row.skor : null, wpm, acc, trust:S.trust, mode:LB_MODE_NAME[S.mode] };
   const items = ENDING_ORDER.map(k => found.includes(k)
     ? `<li${k === key ? ` class="now" aria-current="true"` : ""}>${ENDINGS[k].title}</li>`
@@ -3700,7 +3721,13 @@ $("startBtn").onclick = () => {
   audioInit(); A.ctx.resume(); music("menu");
   S.mode = document.querySelector("input[name=mode]:checked").value;
   S.relaxed = S.mode === "santai";
-  S.from = Math.max(1, Math.min(CHAPTER_TITLES.length, +$("babSel").value || 1)); // chapter select (after the first ending)
+  const pick = $("babSel").value;
+  if (UJI){
+    UJI.end = pick.startsWith("e:") ? pick.slice(2) : null;
+    UJI.trust = Math.max(0, Math.min(100, Math.round(+$("ujiTrust").value) || 0));
+  }
+  // chapter select (after the first ending; test mode adds Bab 7)
+  S.from = Math.max(1, Math.min(UJI ? CHAPTERS.length : CHAPTER_TITLES.length, +pick || 1));
   $("title").classList.add("hidden");
   $("nameCard").classList.remove("hidden");
   setTimeout(() => tour("kartu", TOUR_STEPS.kartu).then(() => $("nameInput").focus()), 50);
@@ -3716,7 +3743,8 @@ async function submitName(){
   $("nameCard").classList.add("hidden");
   document.body.classList.remove("menu");
   nameTags();
-  setTrust(50);
+  setTrust(UJI ? UJI.trust : 50);
+  if (UJI && UJI.end){ await ending(); return; }
   startRun();
   // skipping the Prolog (or starting at a later chapter) also skips speed calibration: assume ~36 words per minute
   if ($("skipProlog").checked || S.from > 1) S.cps = 3;

@@ -945,6 +945,7 @@ const ENDINGS = {
     p2:"Meja Bundar tetap berdiri. Namun, di sebuah ruang redaksi kecil, Nadia masih menyimpan semua buktimu." }
 };
 function endingKey(){
+  if (UJI && UJI.end) return UJI.end; // test mode (index.html)
   if (S.sold) return "kursi";
   // Bab 9 was played: the decision there settles the ending
   if (S.vp === "tolak") return "fajar";
