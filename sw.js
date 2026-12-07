@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
     }));
     return;
   }
-  if (url.origin !== location.origin || url.pathname.includes("/audio/") || url.pathname.endsWith("dasbor.html")) return;
+  if (url.origin !== location.origin || url.pathname.includes("/audio/") || /\/dasbor(\.html)?$/.test(url.pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open(VER);
     try {
