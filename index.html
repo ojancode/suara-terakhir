@@ -1142,7 +1142,7 @@ function audioInit(){
   const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   A.noise = buf;
-  loadCam(); loadKetik(); loadTombol();
+  loadCam(); loadKetik(); loadTombol(); loadSfx();
 }
 function now(){ return A.ctx.currentTime; }
 function noiseSrc(loop){ const s = A.ctx.createBufferSource(); s.buffer = A.noise; s.loop = !!loop; return s; }
@@ -1213,6 +1213,22 @@ function keyHit(vol = 1){
 }
 const typingKey = () => keyHit();
 // audio/sfx/tombol.mp3: one button press (trimmed). Plays on every UI button except the tap-to-type helper.
+// short recorded effects in audio/sfx (Freesound, CC0), trimmed and peak-normalised; all on the sound-effects volume
+const SFX_NAMES = ["naik", "turun", "detak", "bukti", "cetak", "sorak", "huu", "palu", "telepon", "langkah"];
+const SFX = {};
+function loadSfx(){
+  for (const n of SFX_NAMES) fetch(`audio/sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null)
+    .then(b => b && A.ctx.decodeAudioData(b)).then(buf => { if (buf) SFX[n] = buf; }).catch(() => {});
+}
+// silent while a checkpoint is replayed; loopEnd keeps a loop on the beat even if the decoder pads the end
+function sfx(n, vol = 1, {loopEnd = 0, delay = 0} = {}){
+  if (!A.ctx || !SFX[n] || replaying()) return null;
+  const s = A.ctx.createBufferSource(), g = gainN(vol);
+  s.buffer = SFX[n];
+  if (loopEnd){ s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(loopEnd, SFX[n].duration); }
+  s.connect(g).connect(A.sfx); s.start(now() + delay);
+  return s;
+}
 let tombolBuf = null;
 function loadTombol(){
   fetch("audio/sfx/tombol.mp3").then(r => r.ok ? r.arrayBuffer() : null)
@@ -1615,6 +1631,7 @@ function stageWait(){
 function stageEnter(){
   if (!S.enterPending) return; S.enterPending = false;
   const st = liveStage(); if (!st) return;
+  sfx("langkah", .25, {delay:.2});
   stageRoles(st).forEach(({p, role}) => {
     if (role === "hero"){ setT(p, "0 0", "1", 1, 0); p.classList.add("walking"); }
     else if (role === "seated" || role === "lead") setT(p, "0 0", "1", .7, .25 + Math.random() * .2);
@@ -1736,6 +1753,7 @@ async function say(who, text, node, {vo = null, folder = "narator"} = {}){
   const [nm, ...role] = who.split(" · "); const w = $("who"); w.textContent = role.join(" · ");
   const nb = document.createElement("b"); nb.textContent = nm; w.prepend(nb);
   const sp = $("say"); sp.textContent = "";
+  if (vo === "b8_n3") sfx("telepon", .35); // "the studio phone rings one more time"
   S.hist.push({ nm, role: role.join(" · "), text, me: player }); if (S.hist.length > HIST_MAX) S.hist.shift();
   $("bubble").classList.toggle("me", player);
   $("bubble").classList.add("show"); talk(node);
@@ -2371,6 +2389,8 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
     $("timerBar").style.width = "100%"; $("timerBar").style.background = "var(--ok)"; tb.classList.remove("low");
     // a first-run tutorial may point at these answers first; the clock and the keyboard wait for it
     const pre = S.tourNext; S.tourNext = null;
+    let tick = null; // ticking clock while a quarter of the time is left
+    const tickStop = () => { if (tick){ try { tick.stop(); } catch (e) {} tick = null; } };
     (pre ? pre() : Promise.resolve()).then(begin);
     function begin(){
     S.start = performance.now(); typer.focus();
@@ -2379,19 +2399,20 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
       let end = performance.now() + timeLimit * 1000, buzzed = false;
       S.timer = setInterval(() => {
         // paused (a panel is open or the tab is hidden): the clock and the answer's typing time both stand still
-        if (S.paused){ end += 50; S.start += 50; return; }
+        if (S.paused){ end += 50; S.start += 50; tickStop(); return; }
         const left = (end - performance.now()) / (timeLimit * 1000);
         $("timerBar").style.width = Math.max(0, left * 100) + "%";
         $("timerBar").style.background = left < .25 ? "var(--bad)" : left < .5 ? "var(--accent)" : "var(--ok)";
         tb.classList.toggle("low", left < .25);
         if (left < .25 && !buzzed){ buzzed = true; buzz([40, 80, 40]); }
+        if (left < .25 && left > 0 && !tick) tick = sfx("detak", .35, {loopEnd:2});
         if (left <= 0){ clearInterval(S.timer); finish(null); }
       }, 50);
     }
     S.onSubmit = finish; kbdState();
     }
     function finish(idx){
-      clearInterval(S.timer); recStop(idx, targets); S.onSubmit = null; tb.style.visibility = "hidden"; kbdState();
+      clearInterval(S.timer); tickStop(); recStop(idx, targets); S.onSubmit = null; tb.style.visibility = "hidden"; kbdState();
       const secs = (performance.now() - S.start) / 1000;
       let acc = 0;
       if (idx !== null){
@@ -2489,6 +2510,7 @@ async function question(item, F){
   const feed = item.feed ?? F.feed;
   const qText = fill(item.q);
   if (feed && !item.silent) addPost(who, qText, item.hot ? "hot" : "");
+  if (/^(Penelepon|Caller)\b/.test(who)) sfx("telepon", .3);
   await say(who, qText, nodeId ? $(nodeId) : null, {vo: item.vo ? item.vo + voSuffix(item.q) : null, folder});
   const longest = Math.max(...texts.map(t => t.length));
   const [b, f] = F.time[sulit ? 1 : 0];
@@ -2532,6 +2554,12 @@ async function question(item, F){
   setTrust(S.trust + delta); floatDelta("trustNum", delta);
   if (de){ setElite(S.elite + de); if (!$("eliteBox").classList.contains("hidden")) floatDelta("eliteNum", de, true); }
   setPromises();
+  // the room reacts: a crowd where people are physically present, a small cue in the online forums
+  const room = !feed;
+  if (twisted) sfx("cetak", .55);
+  if (delta >= 6 && room) sfx("sorak", .4); else if (delta > 0) sfx("naik", .35);
+  else if (delta <= -6 && room) sfx("huu", .4); else if (delta < 0) sfx("turun", .35);
+  if (newEv) sfx("bukti", .7, {delay:.3});
   let html = `<div class="result">${line}`;
   if (twisted) html += `<div class="twist"><span>${_t("Plintiran media", "Media spin")}</span>"${htmlEsc(twisted)}"</div>`;
   html += `<div class="deltas"><span class="${delta >= 0 ? "delta-up" : "delta-down"}">${_t("Kepercayaan", "Trust")} ${delta >= 0 ? "+" : ""}${delta}</span>`;
@@ -2629,6 +2657,7 @@ function chapterStart(n, title, scene, extra, track){
   $("feedList").innerHTML = "";
   berita(null);
   setScene(scene, extra); music(track);
+  if (scene === "sidang" || scene === "hall") sfx("palu", .45, {delay:.4});
   stageWait();
   // saved before the cool-down, so continuing a chapter applies it only once
   saveGame(n);
