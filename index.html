@@ -1482,20 +1482,35 @@ const blipFor = (folder, who = "") => {
 };
 // Plays the player's voice file if present. Resolves to its duration in seconds (or null when the file is missing).
 const VO_VOL = { pemain_l:.6, pemain_p:.6 };
-async function voice(folder, id){
-  if (!A.ctx || LANG === "en") return null; // the recorded lines are Indonesian
-  let url = null;
+// the recording of one line, or null; the file checks are cached, so a line checked early costs nothing later
+async function voUrl(folder, id){
   for (const ext of ["mp3", "m4a"]){
     const u = `audio/vo/${folder}/${id}.${ext}`;
-    if (await hasFile(u)){ url = u; break; }
+    if (await hasFile(u)) return u;
   }
+  return null;
+}
+// While the player reads and types, the lines they might say next are checked (and loaded, when recorded),
+// so the chosen line starts right after Enter. Only the latest set is kept.
+const VO_PRE = new Map();
+function prefetchVo(folder, ids){
+  if (!A.ctx || LANG === "en" || replaying()) return;
+  for (const [u, el] of VO_PRE){ VO_PRE.delete(u); release(el); }
+  for (const id of ids) if (id) voUrl(folder, id).then(u => {
+    if (u && !VO_PRE.has(u)){ const el = new Audio(); el.preload = "auto"; el.src = u; VO_PRE.set(u, el); }
+  });
+}
+async function voice(folder, id){
+  if (!A.ctx || LANG === "en") return null; // the recorded lines are Indonesian
+  const url = await voUrl(folder, id);
   if (!url) return null;
   return new Promise(res => {
-    const el = new Audio(url); A.vo = el;
+    const el = VO_PRE.get(url) || new Audio(url); VO_PRE.delete(url); A.vo = el;
     A.ctx.createMediaElementSource(el).connect(gainN(VO_VOL[folder] ?? .6)).connect(A.voice);
     el.onloadedmetadata = () => { duck(true); el.play().catch(() => {}); res(el.duration); };
     el.onended = () => { duck(false); release(el); };
     el.onerror = () => res(null);
+    if (el.readyState >= 1) el.onloadedmetadata(); // preloaded: its metadata event has already fired
   });
 }
 
@@ -2148,6 +2163,7 @@ const NEWS = [
     ["Di HP, pertanyaan panjang bisa digulir saat keyboard terbuka.", "On phones, long questions can be scrolled while the keyboard is open."],
     ["Pilihan jawaban tetap jelas selama tutorial, dan ada petunjuk kalau Enter ditekan sebelum kalimatnya selesai.", "Answers stay sharp during the tutorial, and a hint explains when Enter comes before the sentence is finished."],
     ["Kecepatan mengetik kini ditulis WPM.", "Typing speed is now shown as WPM."],
+    ["Kalimat jawabanmu mulai diucapkan lebih cepat setelah Enter.", "Your chosen line starts sooner after you press Enter."],
     ["Di HP, mengetuk layar untuk melewati hasil jawaban tidak lagi membuka keyboard.", "On phones, tapping to skip an answer's result no longer opens the keyboard."],
     ["Kartu akhir kini memakai istilah yang sama dengan galerinya: Ending.", "The wording on the ending card was tidied up."]]},
   { ver:"v1.5", theme:["Suara dan Panggung", "Sound and Stage"], date:["7 Desember 2026", "7 December 2026"], items:[
@@ -2649,6 +2665,7 @@ async function question(item, F){
   const qText = fill(item.q);
   if (feed && !item.silent) addPost(who, qText, item.hot ? "hot" : "");
   if (/^(Penelepon|Caller)\b/.test(who)) sfx("telepon", .3);
+  if (!item.silent) prefetchVo(playerFolder(), order.map(i => list[i].vo));
   await say(who, qText, nodeId ? $(nodeId) : null, {vo: item.vo ? item.vo + voSuffix(item.q) : null, folder});
   const longest = Math.max(...texts.map(t => t.length));
   const [b, f] = F.time[sulit ? 1 : 0];
@@ -2758,6 +2775,7 @@ async function speech(lines, heroId, prompt){
   let chars = 0, secs = 0;
   S.tourNext = () => tour("sumpah", TOUR_STEPS.sumpah);
   for (const line of lines){
+    prefetchVo(playerFolder(), [line.vo]);
     const r = await ask([line.t], { prompt, hintText:_t("Ketik kalimat di atas dengan tepat, lalu tekan Enter.", "Type the sentence above exactly, then press Enter."), exact:true });
     chars += line.t.length; secs += r.typeSecs ?? r.secs;
     $("opts").innerHTML = ""; $("prompt").textContent = ""; hint("");
