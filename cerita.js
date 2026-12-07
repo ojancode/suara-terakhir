@@ -922,25 +922,25 @@ async function bab7(){
 // AKHIR CERITA
 // ---------------------------------------------------------------------
 const ENDINGS = {
-  kursi: { kicker:"Akhir Tersembunyi", title:"Kursi Empuk",
+  kursi: { kicker:"Ending Tersembunyi", title:"Kursi Empuk",
     p1:"Seminggu kemudian, kamu dilantik sebagai wakil menteri. Semua tuduhan menghilang, begitu juga bukti-bukti di dalam map itu. Di ruang rapat Meja Bundar, kini ada satu kursi baru dengan namamu.",
     p2:"Di tepi sungai Muara, tanggul itu tetap tidak pernah dibangun." },
-  janji: { kicker:"Akhir Cerita", title:"Janji Kosong",
+  janji: { kicker:"Ending", title:"Janji Kosong",
     p1:"Rakyat lelah menagih janji. Pada pemilu berikutnya, mereka memilih Bram Satria, yang janjinya lebih manis. Wajahnya baru, tetapi Meja Bundar tetap sama.",
     p2:"Lima tahun kemudian, harga beras tidak pernah menjadi lima ribu rupiah." },
-  fajar: { kicker:"Akhir Cerita", title:"Fajar Sendaru",
+  fajar: { kicker:"Ending", title:"Fajar Sendaru",
     p1:"Kamu menolak kursi itu di depan seluruh dewan. Dari luar pagar Istana, kamu memimpin panitia khusus yang membongkar Meja Bundar sampai ke akarnya. Kursi wakil presiden akhirnya diisi orang yang tahu bahwa ia sedang diawasi.",
     p2:"Sepuluh tahun kemudian, tanggul di Muara berdiri kokoh, harga beras stabil, dan langit Sendaru Barat kembali biru." },
-  wapres: { kicker:"Akhir Cerita", title:"Kursi Kedua",
+  wapres: { kicker:"Ending", title:"Kursi Kedua",
     p1:"Dewan memilihmu dengan selisih tujuh suara. Pada hari pelantikan, kamu membawa map yang sama ke Istana dan menaruhnya di meja rapat kabinet. Panitia khusus tetap bekerja, dan kali ini berkasnya tidak bisa disimpan di laci.",
     p2:"Lima tahun kemudian, warga Muara masih meneleponmu untuk menagih. Kamu masih mengangkat teleponnya sendiri." },
-  serep: { kicker:"Akhir Cerita", title:"Ban Serep",
+  serep: { kicker:"Ending", title:"Ban Serep",
     p1:"Dewan memilihmu hampir tanpa perlawanan. Naskah pidatomu datang dari Istana setiap pagi, dan panitia khusus ditunda sampai waktu yang tidak ditentukan. Kamu menggunting pita, membuka seminar, dan tersenyum di baliho.",
     p2:"Di ruang redaksi, Nadia mencoret namamu dari daftar narasumber." },
-  martir: { kicker:"Akhir Cerita", title:"Martir",
+  martir: { kicker:"Ending", title:"Martir",
     p1:"Pagi itu, kamu tetap ditangkap. Namun, rekaman siaran terakhirmu diputar di kampus, pasar, dan pos ronda. Rakyat melanjutkan apa yang kamu mulai.",
     p2:"Tujuh tahun kemudian, kamu dibebaskan. Di gerbang penjara, Nadia dan ribuan warga sudah menunggu." },
-  tenggelam: { kicker:"Akhir Cerita", title:"Suara yang Tenggelam",
+  tenggelam: { kicker:"Ending", title:"Suara yang Tenggelam",
     p1:"Pagi itu, kamu ditangkap tanpa banyak yang peduli. Siaranmu ditonton, tetapi kata-katamu tidak cukup dipercaya untuk menggerakkan siapa pun.",
     p2:"Meja Bundar tetap berdiri. Namun, di sebuah ruang redaksi kecil, Nadia masih menyimpan semua buktimu." }
 };
@@ -961,7 +961,7 @@ async function ending(){
   clearSave();
   feedNoise(null, false);
   $("bubble").classList.remove("show");
-  $("chap").innerHTML = `<b>Akhir</b>${E.title}`;
+  $("chap").innerHTML = `<b>Ending</b>${E.title}`;
   music(key === "fajar" || key === "martir" || key === "wapres" ? "akhir_baik" : "akhir_buruk");
   statsReset();
   // leaderboard: sent now (ALL holds the whole game), shown after the summary; index.html owns the rest

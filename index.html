@@ -2147,7 +2147,9 @@ const NEWS = [
     ["Kecepatan mengetik di Prolog dihitung sejak huruf pertama, jadi waktu membaca tidak ikut terhitung.", "Typing speed in the Prologue is timed from your first letter, so reading time no longer counts."],
     ["Di HP, pertanyaan panjang bisa digulir saat keyboard terbuka.", "On phones, long questions can be scrolled while the keyboard is open."],
     ["Pilihan jawaban tetap jelas selama tutorial, dan ada petunjuk kalau Enter ditekan sebelum kalimatnya selesai.", "Answers stay sharp during the tutorial, and a hint explains when Enter comes before the sentence is finished."],
-    ["Kecepatan mengetik kini ditulis WPM.", "Typing speed is now shown as WPM."]]},
+    ["Kecepatan mengetik kini ditulis WPM.", "Typing speed is now shown as WPM."],
+    ["Di HP, mengetuk layar untuk melewati hasil jawaban tidak lagi membuka keyboard.", "On phones, tapping to skip an answer's result no longer opens the keyboard."],
+    ["Kartu akhir kini memakai istilah yang sama dengan galerinya: Ending.", "The wording on the ending card was tidied up."]]},
   { ver:"v1.5", theme:["Suara dan Panggung", "Sound and Stage"], date:["7 Desember 2026", "7 December 2026"], items:[
     ["Efek suara baru: sorak dan huu penonton, palu sidang, dering telepon, langkah kaki, dan detak jam saat waktu hampir habis.",
      "New sound effects: crowd cheers and boos, the gavel, a ringing phone, footsteps, and a ticking clock when time runs low."],
@@ -2295,6 +2297,8 @@ $("card").addEventListener("click", e => { if (e.target.closest("#myBoardBtn")) 
 document.addEventListener("pointerdown", e => {
   if (e.target.closest("#settings,#histBox,#ledgerBox,#newsBox,#pauseBox,#confirmBox")) return;
   if (S.typing) S.skip = true;
+  // while a result is on screen a tap only skips it: it must not pop a closed phone keyboard (an open one stays open)
+  if (S.holding && document.activeElement !== typer) return;
   if (!e.target.closest("button,label,input,textarea,.lb")) typer.focus();
 });
 
@@ -2718,9 +2722,11 @@ function resultHold(chars){
   const total = Math.min(8000, Math.max(2400, 1400 + chars * 40) / Math.sqrt(SET.speed));
   return new Promise(res => {
     let left = total, last = performance.now(), done = false;
+    S.holding = true;
     const bar = $("opts").querySelector(".go");
     const end = () => {
       if (done) return; done = true; clearInterval(tick); clearTimeout(arm);
+      setTimeout(() => S.holding = false, 0); // after the tap that ended it has reached the focus handler
       document.removeEventListener("keydown", onKey, true); document.removeEventListener("pointerdown", onTap, true); res();
     };
     const tick = setInterval(() => {
