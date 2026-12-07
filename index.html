@@ -63,7 +63,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
   #hud{gap:8px 12px;padding:8px 12px;flex-wrap:wrap;font-size:13px}
   #hud::after{content:"";flex-basis:100%;order:3}
   #chap{flex:1 1 0}
-  #histBtn,#muteBtn,#setBtn{order:1}
+  #ledgerBtn,#histBtn,#muteBtn,#setBtn{order:1}
   .hx,#eliteBox{order:4;flex:1 1 0}#promBox{flex:none}
   #hud .hx .meter,#eliteBox .meter{width:auto;flex:1;min-width:28px}
 }
@@ -71,8 +71,8 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #hud button{font-size:13px;min-height:32px;padding:0 12px;border-color:var(--line2);color:var(--ink2);transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
 #hud button:hover{background:var(--raised);border-color:rgba(233,230,223,.28);color:var(--ink)}
 /* speaker icon: waves when on, a cross when muted */
-#hud #muteBtn,#hud #setBtn,#hud #histBtn{display:inline-flex;align-items:center;justify-content:center;padding:0;width:36px;min-height:36px}
-#setBtn svg,#histBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#hud #muteBtn,#hud #setBtn,#hud #histBtn,#hud #ledgerBtn{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0;width:36px;min-height:36px}
+#setBtn svg,#histBtn svg,#ledgerBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #muteBtn svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #muteBtn .spk{fill:currentColor}
 #muteBtn .wave,#muteBtn .off{transition:opacity .2s var(--ease),filter .2s var(--ease)}
@@ -375,9 +375,10 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .opt.dim{opacity:.4}
 /* the chosen line: untyped text is faint pencil, typed text inks in */
 .opt.lock{--ring:radial-gradient(circle at 22px 27px,#7a1f1f 0 6px,transparent 6.5px);color:#786e5c;background-color:rgba(255,253,246,.6)}
-.opt.lock .c-ok{color:#14120e}
-.opt.lock .c-bad{color:#fff;background:#9b1c1c}
-.opt.lock .cur{box-shadow:-2px 0 0 #7a1f1f}
+.opt.lock .c-ok,.opt.cand .c-ok{color:#14120e}
+.opt.lock .c-bad,.opt.cand .c-bad{color:#fff;background:#9b1c1c}
+.opt.lock .cur,.opt.cand .cur{box-shadow:-2px 0 0 #7a1f1f}
+.opt.cand{color:#786e5c}
 /* progress along the line being typed */
 .opt.lock::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0) * 100%);background:#7a1f1f;transition:width .12s var(--ease)}
 /* the whole sheet slides in at once, so it never shows as blank paper */
@@ -410,6 +411,12 @@ body.kb #panel{padding-block:12px;gap:8px}
 .delta-up{color:var(--ok)} .delta-down{color:var(--bad)}
 .result .delta-up{color:#2f6b3a}.result .delta-down{color:#9b1c1c}.result .delta-elite{color:#a4401f}.result .delta-prom{color:#7a5a10}
 .result .deltas{padding-top:10px;border-top:1px dashed rgba(110,85,30,.35)}
+.result .delta-ev{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:#7a1f1f;color:#fff6e3;font-weight:600;animation:evPop .5s var(--ease) backwards .15s}
+@keyframes evPop{from{transform:scale(.6);opacity:0}}
+.result .go{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:#6a5f45}
+.result .go i{flex:1;height:2px;border-radius:1px;background:rgba(110,85,30,.2);overflow:hidden}
+.result .go i::after{content:"";display:block;height:100%;width:calc(var(--left,1) * 100%);background:#9a6b12}
+@media (prefers-reduced-motion:reduce){.result .delta-ev{animation:none}}
 .result .twist{background:#fffdf6;box-shadow:0 2px 8px rgba(60,45,20,.18)}
 
 /* ---------- overlays ---------- */
@@ -591,10 +598,11 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #restoreBox p{font:500 15px/1.5 Inter,sans-serif;color:var(--ink2)}
 /* ending card: endings found so far + share */
 .gallery{width:min(580px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
-.gallery ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.gallery li{padding:6px 12px;border-radius:4px;border:1px solid var(--line2);font:500 13px/1.3 Inter,sans-serif;color:var(--ink)}
+.gallery ul{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.gallery li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 12px;border-radius:4px;border:1px solid var(--line2);font:500 13px/1.3 Inter,sans-serif;color:var(--ink)}
 .gallery li.now{border-color:var(--accent);color:var(--accent)}
-.gallery li.locked{color:#6b7080;border-style:dashed;letter-spacing:.12em}
+.gallery li.locked{color:#6b7080;border-style:dashed;letter-spacing:.12em;gap:2px}
+.gallery li.locked small{letter-spacing:0;font:400 12px/1.4 Inter,sans-serif;color:#8a8f9c}
 .gallery .share{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}
 .gallery .share span{font:400 12.5px/1.4 Inter,sans-serif;color:var(--muted)}
 
@@ -665,7 +673,15 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .lb-empty{padding:28px 12px;text-align:center;font:400 14px/1.5 Inter,sans-serif;color:#5e553f}
 /* settings: the same paper panel as the leaderboard */
 #settings{z-index:16;background:rgba(5,6,9,.86)}
-#histBox{z-index:16;background:rgba(5,6,9,.86)}
+#histBox,#ledgerBox{z-index:16;background:rgba(5,6,9,.86)}
+#hud #ledgerBtn.new::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #0a0c10}
+.ldg{overflow:auto;padding:16px 20px 20px}
+.ldg h3{margin:0 0 8px;font:600 13px/1.3 Inter,sans-serif;color:#7a1f1f;letter-spacing:.04em}
+.ldg h3+ul,.ldg ul+h3{margin-top:0}.ldg ul+h3{margin-top:20px}
+#ledgerBox .lb .ldg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#ledgerBox .lb .ldg li{display:block;min-height:0;padding:0 0 0 12px;border:0;border-left:3px solid rgba(110,85,30,.3);border-radius:0;background:none;font:400 15px/1.5 Inter,sans-serif;color:#22201a}
+#ledgerBox .lb .ldg li b{display:block;font:600 13px/1.3 Inter,sans-serif;color:#7a4f0a}
+#ledgerBox .lb .ldg .empty{border:0;padding:0;color:#6a5f45;font-size:14px}
 #pauseBox{z-index:22;background:rgba(5,6,9,.9)}
 #histBox .lb ol.hist{list-style:none;margin:0;padding:16px 20px 20px;overflow:auto;display:flex;flex-direction:column;gap:16px}
 #histBox .lb .hist li{display:block;min-height:0;padding:0 0 0 12px;border:0;border-left:3px solid rgba(110,85,30,.3);border-radius:0;background:none}
@@ -829,6 +845,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
   <span class="hx hidden" id="eliteBox"><span class="hl"><span class="long">Tekanan elit</span><span class="short">Elit</span></span><span class="meter elite"><i id="eliteBar"></i></span><b id="eliteNum">0</b></span>
   <span class="hx hidden" id="promBox"><span class="hl"><span class="long">Janji tertunda</span><span class="short">Janji</span></span><b id="promNum">0</b></span>
   <button id="muteBtn" aria-label="Matikan suara" aria-pressed="false" title="Suara"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+  <button id="ledgerBtn" class="hudBtn" aria-label="Bukti dan janji" title="Bukti dan janji"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></button>
   <button id="histBtn" class="hudBtn" aria-label="Riwayat percakapan" title="Riwayat percakapan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg></button>
   <button id="setBtn" class="hudBtn" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
 </div>
@@ -1038,6 +1055,13 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
     <ol class="hist" id="hsList" tabindex="0"></ol>
   </div>
 </div>
+<div class="overlay hidden" id="ledgerBox" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
+  <div class="lb">
+    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="ldTitle"></h2><p id="ldNote"></p></div>
+      <button type="button" class="lb-x" id="ldClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="ldg" id="ldBody" tabindex="0"></div>
+  </div>
+</div>
 <div class="overlay hidden" id="pauseBox" role="dialog" aria-modal="true" aria-labelledby="psTitle" aria-describedby="psText">
   <div class="dialog">
     <h2 id="psTitle"></h2>
@@ -1083,7 +1107,7 @@ if (LANG === "en") document.title = "Suara Terakhir · The Last Voice";
 // volumes in percent; speed scales how fast dialogue and cards are typed out; calm forces reduced motion
 // (a device that already asks for reduced motion always gets it, see calm())
 const SET_KEY = "suaraTerakhir.atur";
-const SET_DEF = { music:100, sfx:100, voice:100, speed:1, calm:false, vib:true };
+const SET_DEF = { music:100, sfx:100, voice:100, speed:1, calm:false, vib:true, auto:false };
 // short buzz on phones (Android; iOS browsers have no vibration API)
 const CAN_VIB = "vibrate" in navigator && matchMedia("(pointer:coarse)").matches;
 function buzz(p){ if (CAN_VIB && SET.vib) try { navigator.vibrate(p); } catch (e) {} }
@@ -1957,7 +1981,9 @@ function renderSettings(){
       ${range("music", _t("Musik", "Music"))}${range("sfx", _t("Efek suara", "Sound effects"))}${range("voice", _t("Suara tokoh", "Character voices"))}</fieldset>
     <fieldset><legend>${_t("Teks", "Text")}</legend>
       <div class="st-row"><span id="stSpeedL">${_t("Kecepatan teks", "Text speed")}</span></div>
-      <div class="st-seg" role="group" aria-labelledby="stSpeedL">${SPEEDS.map((v, i) => `<button type="button" data-speed="${v}" aria-pressed="${SET.speed === v}">${names[i]}</button>`).join("")}</div></fieldset>
+      <div class="st-seg" role="group" aria-labelledby="stSpeedL">${SPEEDS.map((v, i) => `<button type="button" data-speed="${v}" aria-pressed="${SET.speed === v}">${names[i]}</button>`).join("")}</div>
+      <label class="st-check"><input type="checkbox" id="stAuto"${SET.auto ? " checked" : ""}><span>${_t("Kirim otomatis", "Send automatically")}
+        <small>${_t("Jawaban terkirim begitu kalimatnya diketik persis sama, tanpa menekan Enter.", "The answer is sent as soon as the sentence is typed exactly, without pressing Enter.")}</small></span></label></fieldset>
     <fieldset><legend>${_t("Tampilan", "Display")}</legend>
       <label class="st-check"><input type="checkbox" id="stCalm"${SET.calm || deviceCalm ? " checked" : ""}${deviceCalm ? " disabled" : ""}><span>${_t("Kurangi animasi", "Reduce motion")}
         <small>${deviceCalm ? _t("Sudah diatur oleh perangkatmu.", "Already set by your device.") : _t("Menghentikan gerak latar, hujan, dan transisi.", "Stops background movement, rain and transitions.")}</small></span></label>
@@ -2005,6 +2031,7 @@ $("stBody").addEventListener("click", e => {
 });
 $("stBody").addEventListener("change", e => {
   if (e.target.id === "stVib"){ SET.vib = e.target.checked; saveSet(); if (SET.vib) buzz(20); return; }
+  if (e.target.id === "stAuto"){ SET.auto = e.target.checked; saveSet(); return; }
   if (e.target.id !== "stCalm") return;
   SET.calm = e.target.checked; saveSet(); applyCalm();
 });
@@ -2054,6 +2081,46 @@ $("hsClose").onclick = closeHist;
 $("histBox").addEventListener("click", e => { if (e.target === $("histBox")) closeHist(); });
 $("histBtn").onclick = openHist;
 
+// ---------- evidence and promises, open any time during a chapter ----------
+let ldBack = null;
+function ldKeys(e){
+  trapTab(e, $("ledgerBox"));
+  if (e.key === "Escape"){ e.preventDefault(); closeLedger(); }
+  if (e.key !== "Tab" && !e.key.startsWith("Arrow") && !e.key.startsWith("Page") && e.key !== "Home" && e.key !== "End") e.stopPropagation();
+}
+function openLedger(){
+  ldBack = document.activeElement;
+  setPause("ledger", true);
+  $("ledgerBtn").classList.remove("new");
+  const li = (b, t) => { const x = document.createElement("li"); if (b){ const e = document.createElement("b"); e.textContent = b; x.appendChild(e); } x.append(t); return x; };
+  const sec = (title, items, empty) => {
+    const h = document.createElement("h3"); h.textContent = title;
+    const ul = document.createElement("ul");
+    if (items.length) items.forEach(([b, t]) => ul.appendChild(li(b, t)));
+    else { const x = li("", empty); x.className = "empty"; ul.appendChild(x); }
+    return [h, ul];
+  };
+  $("ldBody").replaceChildren(
+    ...sec(_t("Bukti terkumpul", "Evidence collected"), [...S.ev].map(k => [EVIDENCE[k].tag, EVIDENCE[k].text]), _t("Belum ada bukti. Jawaban tertentu membuka bukti baru.", "No evidence yet. Some answers uncover new evidence.")),
+    ...sec(_t("Janji tertunda", "Pending promises"), S.promises.map(id => ["", _t(cap(PROMISES[id]) + ".", "You promised to " + PROMISES[id] + ".")]), _t("Belum ada janji. Rakyat akan menagih setiap janji yang kamu ucapkan.", "No promises yet. The people will collect on every promise you make.")));
+  $("ledgerBox").classList.remove("hidden");
+  document.addEventListener("keydown", ldKeys, true);
+  $("ldClose").focus();
+}
+function closeLedger(){
+  $("ledgerBox").classList.add("hidden");
+  document.removeEventListener("keydown", ldKeys, true);
+  setPause("ledger", false);
+  (ldBack && ldBack !== document.body && ldBack.isConnected ? ldBack : typer).focus();
+}
+$("ldTitle").textContent = _t("Bukti dan janji", "Evidence and promises");
+$("ldNote").textContent = _t("Bukti bisa membuka jawaban baru. Janji akan ditagih di bab terakhir. Permainan berhenti sejenak selama panel ini terbuka.", "Evidence can unlock new answers. Promises are collected in the last chapter. The game pauses while this panel is open.");
+$("ldBody").setAttribute("aria-label", _t("Bukti dan janji", "Evidence and promises"));
+$("ldClose").setAttribute("aria-label", _t("Tutup bukti dan janji", "Close evidence and promises"));
+$("ldClose").onclick = closeLedger;
+$("ledgerBox").addEventListener("click", e => { if (e.target === $("ledgerBox")) closeLedger(); });
+$("ledgerBtn").onclick = openLedger;
+
 // ---------- leaving the tab or app pauses the game, so the answer clock does not run out while you are away ----------
 let psBack = null;
 function psKeys(e){
@@ -2092,7 +2159,7 @@ document.addEventListener("visibilitychange", () => {
 });
 $("card").addEventListener("click", e => { if (e.target.closest("#myBoardBtn")) openBoard(); });
 document.addEventListener("pointerdown", e => {
-  if (e.target.closest("#settings,#histBox,#pauseBox,#confirmBox")) return;
+  if (e.target.closest("#settings,#histBox,#ledgerBox,#pauseBox,#confirmBox")) return;
   if (S.typing) S.skip = true;
   if (!e.target.closest("button,label,input,textarea,.lb")) typer.focus();
 });
@@ -2168,12 +2235,16 @@ function bestTarget(){
 const esc = c => ({"<":"&lt;", ">":"&gt;", "&":"&amp;"}[c] || c);
 function render(){
   const box = $("opts"); box.innerHTML = "";
-  const lock = S.typed.length ? bestTarget() : -1;
+  // while the typed start fits more than one answer, all of those stay lit; one answer locks once the start is unique
+  const t = S.typed.toLowerCase();
+  const cands = t ? S.targets.map((o, i) => o.toLowerCase().startsWith(t) ? i : -1).filter(i => i >= 0) : [];
+  const lock = !S.typed.length || cands.length > 1 ? -1 : bestTarget();
   S.targets.forEach((o, i) => {
     const div = document.createElement("div");
-    div.className = "opt" + (lock === -1 ? "" : (i === lock ? " lock" : " dim"));
+    const cand = cands.length > 1 && cands.includes(i);
+    div.className = "opt" + (cand ? " cand" : lock === -1 ? (cands.length > 1 ? " dim" : "") : (i === lock ? " lock" : " dim"));
     if (S.tags[i]){ div.classList.add("ev"); div.dataset.tag = S.tags[i]; } // answer unlocked by evidence
-    if (i === lock){
+    if (i === lock || cand){
       let html = "";
       for (let k = 0; k < o.length; k++){
         const ch = esc(o[k]);
@@ -2188,7 +2259,7 @@ function render(){
     box.appendChild(div);
   });
   // the panel can be shorter than the options (phones, open keyboard): keep the line being typed in view
-  box.querySelector(".lock")?.scrollIntoView({block:"nearest"});
+  box.querySelector(".lock, .cand")?.scrollIntoView({block:"nearest"});
 }
 // ---- typing stats for the chapter-end screen ----
 // Each answer is sampled in 1-second buckets of keystrokes; seconds spent reading or listening are not counted.
@@ -2353,6 +2424,8 @@ typer.addEventListener("input", () => {
     recKey(!wrong);
   }
   render();
+  // auto-send: only an exact match, so it never sends something the Enter check would refuse
+  if (SET.auto && grew && S.onSubmit && !S.typing){ const i = S.targets.indexOf(S.typed); if (i >= 0) S.onSubmit(i); }
 });
 typer.addEventListener("keydown", e => {
   if (e.key !== "Enter" || !S.onSubmit || S.typing) return;
@@ -2424,7 +2497,7 @@ async function question(item, F){
   const r = await ask(texts, {prompt: fill(item.prompt || F.prompt), timeLimit: limit, tags, hintText: item.hint});
   $("opts").innerHTML = ""; $("prompt").textContent = ""; hint("");
   const hero = F.hero ? $(F.hero) : null;
-  let line, delta, de = 0, twisted = "", newPromise = false, o = null;
+  let line, delta, de = 0, twisted = "", newPromise = false, newEv = null, o = null;
   if (r.idx === null){
     const to = F.timeout || {};
     delta = to.d ?? -8;
@@ -2438,7 +2511,7 @@ async function question(item, F){
     const sloppy = r.acc < (F.sloppyAt || .85);
     if (sloppy && delta > 0) delta = Math.round(delta / 2);
     if (sloppy && F.twist){ delta -= 5; twisted = S.typed; }
-    if (o.ev) S.ev.add(o.ev);
+    if (o.ev && !S.ev.has(o.ev)){ S.ev.add(o.ev); newEv = o.ev; }
     if (o.promise && !S.promises.includes(o.promise)){ S.promises.push(o.promise); newPromise = true; }
     if (o.admit) S.promises = S.promises.filter(p => p !== item.promiseId);
     if (o.safe) S.safe++;
@@ -2464,11 +2537,40 @@ async function question(item, F){
   html += `<div class="deltas"><span class="${delta >= 0 ? "delta-up" : "delta-down"}">${_t("Kepercayaan", "Trust")} ${delta >= 0 ? "+" : ""}${delta}</span>`;
   if (de && !$("eliteBox").classList.contains("hidden")) html += `<span class="delta-elite">${_t("Tekanan Elit", "Elite Pressure")} ${de > 0 ? "+" : ""}${de}</span>`;
   if (newPromise && !$("promBox").classList.contains("hidden")) html += `<span class="delta-prom">${_t("Janji baru dicatat", "New promise recorded")}</span>`;
-  html += `</div></div>`;
+  if (newEv) html += `<span class="delta-ev">${_t("Bukti baru", "New evidence")}: ${htmlEsc(EVIDENCE[newEv].tag)}</span>`;
+  html += `</div>`;
+  if (!replaying()) html += `<div class="go"><span>${COARSE.matches ? _t("Ketuk untuk lanjut", "Tap to continue") : _t("<kbd>Enter</kbd> untuk lanjut", "<kbd>Enter</kbd> to continue")}</span><i></i></div>`;
+  html += `</div>`;
   $("opts").innerHTML = html;
-  await wait(2800);
+  if (newEv || newPromise) $("ledgerBtn").classList.add("new");
+  if (newEv) buzz([20, 40, 20]);
+  await resultHold(line.length + twisted.length);
   $("opts").innerHTML = "";
   return o;
+}
+// Reading time grows with the text (about 40 ms a letter, 2.4 to 8 s) and stands still while the game is paused.
+// Enter or a tap ends it early. A replayed checkpoint skips it, like every wait().
+function resultHold(chars){
+  if (replaying()) return Promise.resolve();
+  const total = Math.min(8000, Math.max(2400, 1400 + chars * 40) / Math.sqrt(SET.speed));
+  return new Promise(res => {
+    let left = total, last = performance.now(), done = false;
+    const bar = $("opts").querySelector(".go");
+    const end = () => {
+      if (done) return; done = true; clearInterval(tick); clearTimeout(arm);
+      document.removeEventListener("keydown", onKey, true); document.removeEventListener("pointerdown", onTap, true); res();
+    };
+    const tick = setInterval(() => {
+      const t = performance.now(); if (!S.paused) left -= t - last; last = t;
+      if (bar) bar.style.setProperty("--left", Math.max(0, left / total));
+      if (left <= 0) end();
+    }, 50);
+    const busy = e => S.paused || e.target.closest(".overlay,#hud");
+    const onKey = e => { if (e.key === "Enter" && !e.repeat && !busy(e)){ e.preventDefault(); e.stopPropagation(); end(); } };
+    const onTap = e => { if (!busy(e)) end(); };
+    // armed a moment later, so the Enter that sent the answer cannot also skip what it caused
+    const arm = setTimeout(() => { document.addEventListener("keydown", onKey, true); document.addEventListener("pointerdown", onTap, true); }, 400);
+  });
 }
 async function runForum(items, F){
   if (F.zoom) $("world").classList.add("zoom");
@@ -2490,7 +2592,21 @@ async function speech(lines, heroId, prompt){
 }
 
 // ---- social-media phone feed (Bab 2, 5 and 8) ----
-function addPost(who, text, kind = ""){
+// a soft two-note phone ping for a new comment (on the sound-effects volume); at most one every 1.5 s
+let pingAt = 0;
+function ping(){
+  if (!A.ctx || A.ctx.state !== "running" || replaying() || performance.now() - pingAt < 1500) return;
+  pingAt = performance.now();
+  const t = now();
+  [[880, 0], [1320, .09]].forEach(([f, d]) => {
+    const o = A.ctx.createOscillator(), g = A.ctx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.12, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .25);
+    o.connect(g).connect(A.sfx); o.start(t + d); o.stop(t + d + .3);
+  });
+}
+function addPost(who, text, kind = "", quiet = false){
+  if (kind !== "me" && !quiet) ping();
   const f = $("feedList");
   const d = document.createElement("div"); d.className = "post " + kind;
   d.innerHTML = `<b></b><span></span>`;
@@ -2502,7 +2618,7 @@ let noiseId = null;
 // a stream of hostile posts in the background (Bab 3)
 function feedNoise(pool, on){
   clearInterval(noiseId);
-  if (on) noiseId = setInterval(() => { const [h, t] = pick(pool); addPost(h, t, "hot"); }, 2600);
+  if (on) noiseId = setInterval(() => { const [h, t] = pick(pool); addPost(h, t, "hot", true); }, 2600);
 }
 
 // ---- chapter frame ----
@@ -2647,12 +2763,22 @@ const CHAPTER_TITLES = [
 
 // Ending card extras: marks the ending as found, lists all of them (unfound ones stay hidden) and offers a share image.
 // Called from ending() in cerita.js / cerita.en.js after statsReset(), so ALL holds the whole game.
+// one vague nudge per ending, written from the conditions in endingKey() (cerita.js)
+const ENDING_HINT = {
+  fajar:     ["Rakyat percaya penuh, dan kursi yang ditawarkan berani kamu tolak.", "The people trust you fully, and you dare to refuse the seat on offer."],
+  wapres:    ["Terima kursinya, tapi jangan pernah melunak di depan koalisi.", "Take the seat, but never go soft in front of the coalition."],
+  serep:     ["Terima kursinya, lalu mengalah pada koalisi lebih dari sekali.", "Take the seat, then give in to the coalition more than once."],
+  martir:    ["Cukup dipercaya untuk didengar, belum cukup untuk menang.", "Trusted enough to be heard, not enough to win."],
+  janji:     ["Terlalu banyak janji yang dibiarkan menunggu.", "Too many promises left waiting."],
+  tenggelam: ["Biarkan kepercayaan rakyat terus merosot.", "Let the people's trust keep sliding."],
+  kursi:     ["Saat siaran terakhir diminta berhenti, turuti saja.", "When the last broadcast is told to stop, simply obey."]
+};
 function endExtrasHTML(key, lb){
   const found = markEnding(key), { wpm, acc } = typingNums(ALL);
   S.result = { title:ENDINGS[key].title, skor: lb ? lb.row.skor : null, wpm, acc, trust:S.trust, mode:LB_MODE_NAME[S.mode] };
   const items = ENDING_ORDER.map(k => found.includes(k)
     ? `<li${k === key ? ` class="now" aria-current="true"` : ""}>${ENDINGS[k].title}</li>`
-    : `<li class="locked"><span aria-hidden="true">???</span><span class="sr-only">${_t("Belum ditemukan", "Not found yet")}</span></li>`).join("");
+    : `<li class="locked"><span aria-hidden="true">???</span><span class="sr-only">${_t("Belum ditemukan.", "Not found yet.")}</span><small>${_t(...ENDING_HINT[k])}</small></li>`).join("");
   return `<div class="gallery"><p class="stats-title">${_t(`Ending ditemukan: ${found.length} dari ${ENDING_ORDER.length}`, `Endings found: ${found.length} of ${ENDING_ORDER.length}`)}</p>
     <ul>${items}</ul>
     <div class="share"><button type="button" id="shareBtn" class="cta ghost small">${_t("Bagikan hasil", "Share result")}</button><span id="shareSt" role="status"></span></div></div>`;
@@ -2872,7 +2998,7 @@ if (LANG === "en"){
     [".mode:nth-child(1) b", "Relaxed"], [".mode:nth-child(1) small", "No time limit. Enjoy the story."],
     [".mode:nth-child(2) small", "Three answers, generous timing."],
     [".mode:nth-child(3) b", "Hard"], [".mode:nth-child(3) small", "Tricky answers, tighter timing."],
-    ["#startBtn", "Start Playing <kbd>Enter</kbd>"], ["#boardBtn", "Leaderboard"], ["#setOpen", "Settings"], ["#setBtn", "Settings", "aria-label"], ["#setBtn", "Settings", "title"], ["#histBtn", "Conversation history", "aria-label"], ["#histBtn", "Conversation history", "title"],
+    ["#startBtn", "Start Playing <kbd>Enter</kbd>"], ["#boardBtn", "Leaderboard"], ["#setOpen", "Settings"], ["#setBtn", "Settings", "aria-label"], ["#setBtn", "Settings", "title"], ["#histBtn", "Conversation history", "aria-label"], ["#histBtn", "Conversation history", "title"], ["#ledgerBtn", "Evidence and promises", "aria-label"], ["#ledgerBtn", "Evidence and promises", "title"],
     ["#title .credit", "Prologue, 6 chapters, and one hidden chapter · Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0"],
     ["#title .ticker .tag", "BREAKING NEWS"],
     ["#nameCard .id-head small", "Republic of Sendaru"], ["#idTitle", "House Member ID Card"],
