@@ -392,6 +392,10 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .opt.lock .cur,.opt.cand .cur{box-shadow:-2px 0 0 #7a1f1f}
 .opt.cand{color:#786e5c}
 /* progress along the line being typed */
+/* a wrong key gives the line being typed a short sideways nudge; render() rebuilds the row, so each typo starts it fresh */
+.opt.nudge{animation:nudge .18s ease-out}
+@keyframes nudge{25%{translate:-3px 0}60%{translate:2px 0}}
+@media (prefers-reduced-motion:reduce){.opt.nudge{animation:none}}
 .opt.lock::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0) * 100%);background:#7a1f1f;transition:width .12s var(--ease)}
 /* the whole sheet slides in at once, so it never shows as blank paper */
 #opts.enter{animation:rise .3s var(--ease) backwards}
@@ -2164,6 +2168,7 @@ const NEWS = [
     ["Pilihan jawaban tetap jelas selama tutorial, dan ada petunjuk kalau Enter ditekan sebelum kalimatnya selesai.", "Answers stay sharp during the tutorial, and a hint explains when Enter comes before the sentence is finished."],
     ["Kecepatan mengetik kini ditulis WPM.", "Typing speed is now shown as WPM."],
     ["Kalimat jawabanmu mulai diucapkan lebih cepat setelah Enter.", "Your chosen line starts sooner after you press Enter."],
+    ["Baris yang kamu ketik bergeser sedikit saat ada huruf salah. Mati kalau Kurangi animasi menyala.", "The line you are typing nudges sideways on a wrong letter. Off when Reduce motion is on."],
     ["Di HP, mengetuk layar untuk melewati hasil jawaban tidak lagi membuka keyboard.", "On phones, tapping to skip an answer's result no longer opens the keyboard."],
     ["Kartu akhir kini memakai istilah yang sama dengan galerinya: Ending.", "The wording on the ending card was tidied up."]]},
   { ver:"v1.5", theme:["Suara dan Panggung", "Sound and Stage"], date:["7 Desember 2026", "7 December 2026"], items:[
@@ -2589,14 +2594,16 @@ typer.addEventListener("input", () => {
   const grew = typer.value.length > S.typed.length;
   if (grew && !S.keyAt) S.keyAt = performance.now();
   S.typed = typer.value;
+  let wrong = false;
   if (grew){
     const k = S.typed.length - 1, target = S.targets[bestTarget()];
-    const wrong = S.typed[k] !== target[k];
+    wrong = S.typed[k] !== target[k];
     // correct keys play a recorded keystroke; a wrong key still gets the dull synth click
     if (wrong){ click(.55, true); buzz(15); } else typingKey();
     recKey(!wrong);
   }
   render();
+  if (wrong) $("opts").querySelectorAll(".lock, .cand").forEach(el => el.classList.add("nudge"));
   // auto-send: only an exact match, so it never sends something the Enter check would refuse
   if (SET.auto && grew && S.onSubmit && !S.typing){ const i = S.targets.indexOf(S.typed); if (i >= 0) S.onSubmit(i); }
 });
