@@ -612,6 +612,8 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 /* endings found + chapter select, under the start buttons */
 #title .replay{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:12px;font:500 13px/1.4 var(--cv-sans);color:#dce1e8}
 #title .replay #foundCount{flex-basis:100%;text-align:center;color:var(--cv-gold);font-weight:600}
+#title .replay #galBtn{margin-top:-6px;min-height:32px;padding:4px 8px;border:0;background:none;color:#dce1e8;font:500 13px/1.3 var(--cv-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#title .replay #galBtn:focus-visible{outline:2px solid var(--cv-gold);outline-offset:2px;border-radius:4px}
 #title .replay select{min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid rgba(246,242,233,.28);background:rgba(10,13,18,.85);color:#f6f2e9;font:500 13px/1 var(--cv-sans)}
 #title .replay input{width:64px;min-height:36px;padding:6px 8px;border-radius:6px;border:1px solid rgba(246,242,233,.28);background:rgba(10,13,18,.85);color:#f6f2e9;font:500 13px/1 var(--cv-sans)}
 #title .replay select:focus-visible,#title .replay input:focus-visible{outline:2px solid var(--cv-gold);outline-offset:2px}
@@ -702,7 +704,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #newsBox .ldg h3 small{display:block;margin-top:2px;font:400 12px/1.3 Inter,sans-serif;color:#6a5f45;letter-spacing:0}
 #newsBox .lb .ldg ul,#ledgerBox .lb .ldg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 #newsBox .lb .ldg li,#ledgerBox .lb .ldg li{display:block;min-height:0;padding:0 0 0 12px;border:0;border-left:3px solid rgba(110,85,30,.3);border-radius:0;background:none;font:400 15px/1.5 Inter,sans-serif;color:#22201a}
-#ledgerBox .lb .ldg li b{display:block;font:600 13px/1.3 Inter,sans-serif;color:#7a4f0a}
+#ledgerBox .lb .ldg li b,#newsBox .lb .ldg li b{display:block;font:600 13px/1.3 Inter,sans-serif;color:#7a4f0a}
 #ledgerBox .lb .ldg .empty{border:0;padding:0;color:#6a5f45;font-size:14px}
 #pauseBox{z-index:22;background:rgba(5,6,9,.9)}
 #histBox .lb ol.hist{list-style:none;margin:0;padding:16px 20px 20px;overflow:auto;display:flex;flex-direction:column;gap:16px}
@@ -844,6 +846,10 @@ button.danger:hover{background:var(--bad);color:#111}
 .ledger .t{flex:none;font:600 12px/1 Inter,sans-serif;padding:4px 7px;border-radius:4px}
 .ledger .t.ev{background:rgba(127,209,139,.15);color:var(--ok)}
 .ledger .t.pr{background:rgba(242,193,78,.15);color:var(--accent)}
+.ledger .t.up{background:rgba(127,209,139,.15);color:var(--ok);font-variant-numeric:tabular-nums}
+.ledger .t.down{background:rgba(232,104,104,.15);color:var(--bad);font-variant-numeric:tabular-nums}
+.moves-title{font:500 14px/1.3 Inter,sans-serif;color:#a3a8b4;text-align:center}
+.overlay .stats .tip{max-width:none;margin:2px auto 8px;text-align:center;font:400 13.5px/1.5 Inter,sans-serif;color:#c9c5bc}
 .overlay.chapter .stats{border-top:1px solid rgba(233,230,223,.16)}
 .stats-title{font:500 14px/1.3 Inter,sans-serif;color:#a3a8b4;margin-bottom:10px;text-align:center}
 @media (prefers-reduced-motion:reduce){.chap-after > *,.chap-mark{animation:none}.overlay.chapter h1::before{transition:none}}
@@ -1022,7 +1028,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
     </div></div>
     <div class="starts"><button id="startBtn" class="cta">Mulai Bermain <kbd>Enter</kbd></button><button id="contBtn" class="cta ghost hidden"></button><button id="boardBtn" class="cta ghost">Papan Skor</button><button id="setOpen" class="cta ghost">Pengaturan</button></div>
     <!-- after the first ending: endings found and a chapter select (filled in by the script) -->
-    <div id="replayRow" class="replay hidden"><span id="foundCount"></span><label for="babSel" id="babLbl">Mulai dari</label><select id="babSel"></select><small id="babNote" class="hidden"></small></div>
+    <div id="replayRow" class="replay hidden"><span id="foundCount"></span><button type="button" id="galBtn" class="hidden"></button><label for="babSel" id="babLbl">Mulai dari</label><select id="babSel"></select><small id="babNote" class="hidden"></small></div>
   </div>
   <p class="credit"><span>Prolog, 6 bab, dan satu bab tersembunyi · Musik: Kevin MacLeod (incompetech.com), lisensi CC BY 4.0</span> · <span id="verTag"></span></p>
   <div class="ticker" aria-hidden="true"><span class="tag">BERITA TERKINI</span><div class="track"><div class="run" id="tickerRun"></div></div></div>
@@ -1143,7 +1149,7 @@ if (LANG === "en") document.title = "Suara Terakhir · The Last Voice";
 // volumes in percent; speed scales how fast dialogue and cards are typed out; calm forces reduced motion
 // (a device that already asks for reduced motion always gets it, see calm())
 const SET_KEY = "suaraTerakhir.atur";
-const SET_DEF = { music:100, sfx:100, voice:100, speed:1, calm:false, vib:true, auto:false };
+const SET_DEF = { music:100, sfx:100, voice:100, speed:1, calm:false, vib:true, auto:false, pilih:false };
 // short buzz on phones (Android; iOS browsers have no vibration API)
 const CAN_VIB = "vibrate" in navigator && matchMedia("(pointer:coarse)").matches;
 function buzz(p){ if (CAN_VIB && SET.vib) try { navigator.vibrate(p); } catch (e) {} }
@@ -1154,7 +1160,7 @@ const SET = (() => {
     const d = JSON.parse(localStorage.getItem(SET_KEY)) || {};
     for (const k of ["music", "sfx", "voice"]) if (Number.isInteger(d[k]) && d[k] >= 0 && d[k] <= 100) o[k] = d[k];
     if (SPEEDS.includes(d.speed)) o.speed = d.speed;
-    if (typeof d.calm === "boolean") o.calm = d.calm;
+    for (const k of ["calm", "vib", "auto", "pilih"]) if (typeof d[k] === "boolean") o[k] = d[k];
   } catch (e) {}
   return o;
 })();
@@ -1740,7 +1746,7 @@ function talk(node){
 // safe: how often the player chose a safe / compromise answer (unlocks the hidden ending), sold: accepted Darsono's offer
 const S = { from:1, run:null, done:new Set(), trust:50, elite:0, cps:3, relaxed:false, mode:"normal", ev:new Set(), promises:[], safe:0, sold:false, flags:{}, allies:0,
             typed:"", targets:[], tags:[], onSubmit:null, timer:null, skip:false, typing:false,
-            name:"", first:"", sapa:"L", pauseBy:new Set(), hist:[] };
+            name:"", first:"", sapa:"L", pauseBy:new Set(), hist:[], moves:[] };
 // several things can pause the game at once (settings, history, a hidden tab); it runs again when all are gone
 Object.defineProperty(S, "paused", { get: () => S.pauseBy.size > 0 });
 function setPause(why, on){
@@ -1938,6 +1944,7 @@ function submitScore(akhir){
   const { wpm, acc } = typingNums(ALL);
   const row = { nama:S.name, kpm:Math.min(200, wpm), akurasi:acc, kepercayaan:S.trust, akhir, mode:S.mode };
   row.skor = scoreOf(row);
+  if (S.noType) return { row, sent:Promise.resolve(_t("Skor tidak tercatat: permainan ini memakai Pilih tanpa mengetik.", "Score not saved: this game used Choose without typing.")) };
   if (LB_KASAR.test(S.name)) return { row, sent:Promise.resolve(_t("Nama ini tidak bisa masuk papan skor.", "This name can't go on the leaderboard.")) };
   if (!S.run) return { row, sent:Promise.resolve(_t("Skor tidak tercatat: game ini dimulai tanpa koneksi.", "Score not saved: this game started without a connection.")) };
   lbMine = row; lbCache = {};
@@ -2057,7 +2064,9 @@ function renderSettings(){
       <div class="st-row"><span id="stSpeedL">${_t("Kecepatan teks", "Text speed")}</span></div>
       <div class="st-seg" role="group" aria-labelledby="stSpeedL">${SPEEDS.map((v, i) => `<button type="button" data-speed="${v}" aria-pressed="${SET.speed === v}">${names[i]}</button>`).join("")}</div>
       <label class="st-check"><input type="checkbox" id="stAuto"${SET.auto ? " checked" : ""}><span>${_t("Kirim otomatis", "Send automatically")}
-        <small>${_t("Jawaban terkirim begitu kalimatnya diketik persis sama, tanpa menekan Enter.", "The answer is sent as soon as the sentence is typed exactly, without pressing Enter.")}</small></span></label></fieldset>
+        <small>${_t("Jawaban terkirim begitu kalimatnya diketik persis sama, tanpa menekan Enter.", "The answer is sent as soon as the sentence is typed exactly, without pressing Enter.")}</small></span></label>
+      <label class="st-check"><input type="checkbox" id="stPilih"${SET.pilih ? " checked" : ""}><span>${_t("Pilih tanpa mengetik", "Choose without typing")}
+        <small>${_t("Ketuk atau klik jawaban untuk langsung mengirimnya. Permainan yang memakai ini tidak masuk papan skor.", "Tap or click an answer to send it right away. A game that uses this does not go on the leaderboard.")}</small></span></label></fieldset>
     <fieldset><legend>${_t("Tampilan", "Display")}</legend>
       <label class="st-check"><input type="checkbox" id="stCalm"${SET.calm || deviceCalm ? " checked" : ""}${deviceCalm ? " disabled" : ""}><span>${_t("Kurangi animasi", "Reduce motion")}
         <small>${deviceCalm ? _t("Sudah diatur oleh perangkatmu.", "Already set by your device.") : _t("Menghentikan gerak latar, hujan, dan transisi.", "Stops background movement, rain and transitions.")}</small></span></label>
@@ -2106,6 +2115,7 @@ $("stBody").addEventListener("click", e => {
 $("stBody").addEventListener("change", e => {
   if (e.target.id === "stVib"){ SET.vib = e.target.checked; saveSet(); if (SET.vib) buzz(20); return; }
   if (e.target.id === "stAuto"){ SET.auto = e.target.checked; saveSet(); return; }
+  if (e.target.id === "stPilih"){ SET.pilih = e.target.checked; saveSet(); if (S.onSubmit){ hint(askHint()); render(); kbdState(); } return; }
   if (e.target.id !== "stCalm") return;
   SET.calm = e.target.checked; saveSet(); applyCalm();
 });
@@ -2160,6 +2170,12 @@ $("histBtn").onclick = openHist;
 // features (v1.5 -> v1.6), v2.0 is kept for a big step such as a new chapter. Small fixes need no entry.
 // The newest version lights the bell's dot until the panel is opened once in this browser, and shows in the title credit.
 const NEWS = [
+  { ver:"v1.7", theme:["Pilihan dan Petunjuk", "Choices and Hints"], date:["11 Desember 2026", "11 December 2026"], items:[
+    ["Pengaturan baru: Pilih tanpa mengetik. Ketuk atau klik jawaban untuk langsung mengirimnya. Permainan yang memakai ini tidak masuk papan skor.", "New setting: Choose without typing. Tap or click an answer to send it right away. A game that uses it does not go on the leaderboard."],
+    ["Akhir bab kini menampilkan dua jawaban yang paling mengubah kepercayaan.", "Each chapter end now shows the two answers that moved trust the most."],
+    ["Statistik mengetik menyebut kesalahan yang paling sering: huruf kapital, tanda baca, atau huruf tertentu.", "Typing stats name your most common mistake: capitals, punctuation or particular letters."],
+    ["Di layar judul, daftar semua ending dan petunjuk untuk yang belum ketemu bisa dibuka kapan saja.", "On the title screen, the list of all endings, with hints for the missing ones, can be opened any time."],
+    ["Pengaturan Getar dan Kirim otomatis kini tetap tersimpan setelah halaman dibuka ulang.", "The Vibration and Send automatically settings now stay saved after the page reloads."]]},
   { ver:"v1.6", theme:["Lebih Mudah Dimainkan", "Easier to Play"], date:["7 Desember 2026", "7 December 2026"], items:[
     ["Klik atau ketuk sebuah jawaban untuk memilihnya, lalu ketik.", "Click or tap an answer to pick it, then type it."],
     ["Di mode Santai, huruf pertama boleh huruf kecil.", "In Relaxed mode, the first letter may be lowercase."],
@@ -2200,19 +2216,33 @@ const NEWS = [
     ["Pilihan bahasa Inggris dan papan skor.", "An English option and a leaderboard."]]}
 ];
 const NEWS_KEY = "suaraTerakhir.kabar";
-let nwBack = null;
+let nwBack = null, nwGal = false;
 function nwKeys(e){
   trapTab(e, $("newsBox"));
   if (e.key === "Escape"){ e.preventDefault(); closeNews(); }
   if (e.key !== "Tab" && !e.key.startsWith("Arrow") && !e.key.startsWith("Page") && e.key !== "Home" && e.key !== "End") e.stopPropagation();
 }
-function openNews(){
-  nwBack = document.activeElement;
-  $("nwBody").innerHTML = NEWS.map(n => `<h3>${n.ver} · ${_t(...n.theme)}<small>${_t(...n.date)}</small></h3><ul>${n.items.map(i => `<li>${_t(...i)}</li>`).join("")}</ul>`).join("");
+// the same paper panel also lists the endings from the title screen (gal), with a hint for each one not found yet
+function openNews(gal = false){
+  nwBack = document.activeElement; nwGal = gal;
+  if (gal){
+    const found = endingsFound();
+    $("nwTitle").textContent = "Ending";
+    $("nwNote").textContent = _t(`Ditemukan ${found.length} dari ${ENDING_ORDER.length}. Yang belum ketemu diberi petunjuk.`, `Found ${found.length} of ${ENDING_ORDER.length}. The ones still missing come with a hint.`);
+    $("nwBody").setAttribute("aria-label", _t("Daftar ending", "List of endings"));
+    $("nwBody").innerHTML = `<ul>${ENDING_ORDER.map(k => found.includes(k) ? `<li><b>${ENDINGS[k].title}</b>${_t("Sudah ditemukan.", "Found.")}</li>`
+      : `<li><b>???</b>${_t(...ENDING_HINT[k])}</li>`).join("")}</ul>`;
+  } else {
+    $("nwTitle").textContent = "What's new";
+    $("nwNote").textContent = _t("Pembaruan terbaru Suara Terakhir.", "Recent updates to Suara Terakhir.");
+    $("nwBody").setAttribute("aria-label", _t("Daftar pembaruan", "List of updates"));
+    $("nwBody").innerHTML = NEWS.map(n => `<h3>${n.ver} · ${_t(...n.theme)}<small>${_t(...n.date)}</small></h3><ul>${n.items.map(i => `<li>${_t(...i)}</li>`).join("")}</ul>`).join("");
+  }
   $("newsBox").classList.remove("hidden");
   $("nwBody").scrollTop = 0;
   document.addEventListener("keydown", nwKeys, true);
   $("nwClose").focus();
+  if (gal) return;
   try { localStorage.setItem(NEWS_KEY, NEWS[0].ver); } catch (e) {}
   $("newsBtn").classList.remove("new");
   $("newsBtn").setAttribute("aria-label", "What's new");
@@ -2220,7 +2250,7 @@ function openNews(){
 function closeNews(){
   $("newsBox").classList.add("hidden");
   document.removeEventListener("keydown", nwKeys, true);
-  (nwBack && nwBack !== document.body && nwBack.isConnected ? nwBack : $("newsBtn")).focus();
+  (nwBack && nwBack !== document.body && nwBack.isConnected && !nwBack.closest(".hidden") ? nwBack : $(nwGal ? "galBtn" : "newsBtn")).focus();
 }
 (function newsInit(){
   let seen = null; try { seen = localStorage.getItem(NEWS_KEY); } catch (e) {}
@@ -2229,13 +2259,10 @@ function closeNews(){
   $("newsBtn").classList.toggle("new", fresh);
   $("newsBtn").title = "What's new";
   $("newsBtn").setAttribute("aria-label", fresh ? _t("What's new, ada pembaruan", "What's new, updates available") : "What's new");
-  $("nwTitle").textContent = "What's new";
-  $("nwNote").textContent = _t("Pembaruan terbaru Suara Terakhir.", "Recent updates to Suara Terakhir.");
-  $("nwBody").setAttribute("aria-label", _t("Daftar pembaruan", "List of updates"));
   $("nwClose").setAttribute("aria-label", _t("Tutup", "Close"));
   $("nwClose").onclick = closeNews;
   $("newsBox").addEventListener("click", e => { if (e.target === $("newsBox")) closeNews(); });
-  $("newsBtn").onclick = openNews;
+  $("newsBtn").onclick = () => openNews();
 })();
 
 // ---------- evidence and promises, open any time during a chapter ----------
@@ -2320,14 +2347,16 @@ document.addEventListener("pointerdown", e => {
   if (S.typing) S.skip = true;
   // while a result is on screen a tap only skips it: it must not pop a closed phone keyboard (an open one stays open)
   if (S.holding && document.activeElement !== typer) return;
-  if (!e.target.closest("button,label,input,textarea,.lb")) typer.focus();
+  if (!e.target.closest("button,label,input,textarea,.lb") && !noKbd()) typer.focus();
 });
 
 // ---------- phones: on-screen keyboard ----------
 const COARSE = matchMedia("(pointer:coarse)");
 // show "Ketuk untuk mengetik" while a question waits and the keyboard is closed
+// "Pilih tanpa mengetik" on a touch screen: answers are tapped, so the on-screen keyboard stays shut
+const noKbd = () => SET.pilih && COARSE.matches;
 function kbdState(){
-  document.body.classList.toggle("kbd-closed", COARSE.matches && !!S.onSubmit && document.activeElement !== typer);
+  document.body.classList.toggle("kbd-closed", COARSE.matches && !noKbd() && !!S.onSubmit && document.activeElement !== typer);
 }
 // The keyboard counts as open when the visible viewport is clearly shorter than the tallest one seen.
 // Android (interactive-widget=resizes-content) shrinks the page itself; iOS only shrinks visualViewport,
@@ -2419,6 +2448,7 @@ function render(){
       div.innerHTML = html;
       div.style.setProperty("--p", Math.min(1, S.typed.length / o.length));
     } else div.textContent = o;
+    if (SET.pilih){ div.tabIndex = 0; div.setAttribute("role", "button"); }
     box.appendChild(div);
   });
   // the panel can be shorter than the options (phones, open keyboard): keep the line being typed in view
@@ -2426,12 +2456,17 @@ function render(){
 }
 // ---- typing stats for the chapter-end screen ----
 // Each answer is sampled in 1-second buckets of keystrokes; seconds spent reading or listening are not counted.
-const ST = { buckets:[], cur:null, tick:null, t0:0, keys:0, keysOk:0, correct:0, incorrect:0, extra:0, missed:0 };
-const ALL = { buckets:[], keys:0, keysOk:0, correct:0, incorrect:0, extra:0, missed:0 }; // whole game
+// miss: what each wrong key should have been: cap (right letter, wrong case), punc and chr count per character
+const newMiss = () => ({ cap:0, punc:{}, chr:{} });
+const ST = { buckets:[], cur:null, tick:null, t0:0, keys:0, keysOk:0, correct:0, incorrect:0, extra:0, missed:0, miss:newMiss() };
+const ALL = { buckets:[], keys:0, keysOk:0, correct:0, incorrect:0, extra:0, missed:0, miss:newMiss() }; // whole game
 // moves this chapter's numbers into the whole-game totals and starts a fresh chapter
 function statsReset(){
   ALL.buckets.push(...ST.buckets);
   for (const k of ["keys", "keysOk", "correct", "incorrect", "extra", "missed"]){ ALL[k] += ST[k]; ST[k] = 0; }
+  ALL.miss.cap += ST.miss.cap;
+  for (const g of ["punc", "chr"]) for (const [c, v] of Object.entries(ST.miss[g])) ALL.miss[g][c] = (ALL.miss[g][c] || 0) + v;
+  ST.miss = newMiss();
   ST.buckets = [];
 }
 function recStart(){
@@ -2439,10 +2474,26 @@ function recStart(){
   ST.cur = {typed:0, ok:0, err:0, dur:1}; ST.t0 = performance.now();
   ST.tick = setInterval(() => { ST.buckets.push(ST.cur); ST.cur = {typed:0, ok:0, err:0, dur:1}; ST.t0 = performance.now(); }, 1000);
 }
-function recKey(ok){
+function recKey(ok, want, got){
   if (!S.rec || !ST.cur) return;
   ST.cur.typed++; ST.keys++;
-  if (ok){ ST.cur.ok++; ST.keysOk++; } else ST.cur.err++;
+  if (ok){ ST.cur.ok++; ST.keysOk++; return; }
+  ST.cur.err++;
+  if (want === undefined) return; // typed past the end of the sentence
+  const m = ST.miss;
+  if (want.toLowerCase() !== want.toUpperCase() && got.toLowerCase() === want.toLowerCase()) m.cap++;
+  else if (/[.,!?;:'"()\-]/.test(want)) m.punc[want] = (m.punc[want] || 0) + 1;
+  else m.chr[want] = (m.chr[want] || 0) + 1;
+}
+// one plain sentence about the most common kind of mistake; quiet below 3 mistakes
+function missTip(m){
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const top = (o, sep = ", ") => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c === " " ? _t("spasi", "space") : `<b>${htmlEsc(c)}</b>`).join(sep);
+  const cap = m.cap, punc = sum(m.punc), chr = sum(m.chr);
+  if (cap + punc + chr < 3) return "";
+  if (cap >= punc && cap >= chr) return _t("Yang paling sering salah: huruf kapital. Perhatikan huruf besar di awal kalimat dan di nama.", "Most common mistake: capital letters. Watch the capitals at the start of sentences and in names.");
+  if (punc >= chr) return _t(`Yang paling sering salah: tanda baca ${top(m.punc, " ")}. Jangan lewatkan koma dan titik.`, `Most common mistake: punctuation ${top(m.punc, " ")}. Don't skip commas and full stops.`);
+  return _t(`Huruf yang paling sering salah: ${top(m.chr)}.`, `Letters you miss most: ${top(m.chr)}.`);
 }
 function recStop(idx, targets){
   if (!S.rec || !ST.cur) return;
@@ -2474,7 +2525,9 @@ function typingNums(src){
 }
 // src: one chapter (ST) or the whole game (ALL)
 function statsHTML(src = ST, title = ""){
+  if (!src.keys) return ""; // nothing typed (every answer was tapped in Pilih tanpa mengetik)
   const { B, secs, wpm, acc } = typingNums(src);
+  const tip = missTip(src.miss);
   const rawS = B.map(b => b.typed / b.dur * 12);
   let cOk = 0, cT = 0;
   const wpmS = B.map(b => { cOk += b.ok; cT += b.dur; return cOk / 5 / (cT / 60); });
@@ -2509,11 +2562,16 @@ function statsHTML(src = ST, title = ""){
       <div><div class="lbl">${_t("waktu mengetik", "typing time")}</div><div class="val">${Math.round(secs)} ${_t("dtk", "s")}</div></div>
       <div><div class="lbl">${_t("salah ketik", "typos")}</div><div class="val">${typos}</div></div>
     </div>
+    ${tip ? `<p class="tip">${tip}</p>` : ""}
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${_t("Grafik kecepatan mengetik per detik", "Typing speed per second chart")}">${g}</svg>
     <p class="note">${_t("Kuning: kecepatan rata-rata. Abu-abu: kecepatan per detik. ×: huruf salah.", "Yellow: average speed. Gray: speed per second. ×: wrong letter.")}</p>
   </div>`;
 }
 
+function askHint(){
+  if (!SET.pilih) return _t("Ketik salah satu jawaban, lalu tekan Enter.", "Type one of the answers, then press Enter.");
+  return COARSE.matches ? _t("Ketuk salah satu jawaban.", "Tap one of the answers.") : _t("Klik salah satu jawaban, atau ketik lalu tekan Enter.", "Click one of the answers, or type it and press Enter.");
+}
 function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
   if (replaying()){
     // the logged answer is matched by its text, because the options are shuffled again
@@ -2522,9 +2580,9 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
     replayStop();
   }
   return new Promise(resolve => {
-    S.targets = targets; S.tags = tags; S.typed = ""; typer.value = ""; S.exact = !!exact; S.pick = null; S.keyAt = null;
+    S.targets = targets; S.tags = tags; S.typed = ""; typer.value = ""; S.exact = !!exact; S.pick = null; S.keyAt = null; S.byPick = false;
     $("prompt").textContent = prompt || "";
-    hint(hintText || _t("Ketik salah satu jawaban, lalu tekan Enter.", "Type one of the answers, then press Enter."));
+    hint(SET.pilih ? askHint() : hintText || askHint());
     S.start = performance.now();
     const ob = $("opts"); ob.classList.add("enter"); setTimeout(() => ob.classList.remove("enter"), 450);
     render(); recStart();
@@ -2538,7 +2596,7 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
     const tickStop = () => { if (tick){ try { tick.stop(); } catch (e) {} tick = null; } };
     (pre ? pre() : Promise.resolve()).then(begin);
     function begin(){
-    S.start = performance.now(); typer.focus();
+    S.start = performance.now(); if (!noKbd()) typer.focus();
     if (timeLimit && !S.relaxed){
       tb.style.visibility = "visible";
       let end = performance.now() + timeLimit * 1000, buzzed = false;
@@ -2567,7 +2625,9 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
       }
       logStep({k:"ask", text: idx === null ? null : targets[idx], typed:S.typed, acc, secs});
       // typing time alone (first key to Enter), without the time spent reading: the Prolog calibrates speed with it
-      const typeSecs = S.keyAt ? (performance.now() - S.keyAt) / 1000 : secs;
+      // a tapped answer has no typing time; the Prolog then calibrates at the default 3 letters a second
+      const typeSecs = S.byPick ? targets[idx].length / 3 : S.keyAt ? (performance.now() - S.keyAt) / 1000 : secs;
+      if (S.byPick) S.noType = true; // the run leaves the leaderboard
       resolve({ idx, acc, secs, typeSecs });
     }
   });
@@ -2576,10 +2636,17 @@ function ask(targets, {prompt, hintText, timeLimit, exact, tags = []}){
 // The global pointerdown handler already focuses the typer (on phones that opens the keyboard).
 $("opts").addEventListener("click", e => {
   const o = e.target.closest(".opt"); if (!o || !S.onSubmit || S.typing) return;
-  const i = [...$("opts").children].indexOf(o); if (i < 0 || S.targets.length < 2) return;
+  const i = [...$("opts").children].indexOf(o); if (i < 0) return;
+  if (SET.pilih){ S.byPick = true; S.typed = typer.value = S.targets[i]; render(); S.onSubmit(i); return; }
+  if (S.targets.length < 2) return;
   S.pick = i;
   if (!pickFits()){ typer.value = ""; S.typed = ""; }
   render();
+});
+// choose-only: the answers are buttons for the keyboard too (Enter or Space)
+$("opts").addEventListener("keydown", e => {
+  if ((e.key !== "Enter" && e.key !== " ") || !e.target.classList.contains("opt")) return;
+  e.preventDefault(); e.stopPropagation(); e.target.click();
 });
 // a press camera fires every 2 to 3 typed spaces; flashes() only finds .flash in the visible stage, so scenes
 // without cameras stay dark. Read from `input` (not keydown) so it also works on Android keyboards.
@@ -2600,7 +2667,7 @@ typer.addEventListener("input", () => {
     wrong = S.typed[k] !== target[k];
     // correct keys play a recorded keystroke; a wrong key still gets the dull synth click
     if (wrong){ click(.55, true); buzz(15); } else typingKey();
-    recKey(!wrong);
+    recKey(!wrong, target[k], S.typed[k]);
   }
   render();
   if (wrong) $("opts").querySelectorAll(".lock, .cand").forEach(el => el.classList.add("nudge"));
@@ -2714,6 +2781,7 @@ async function question(item, F){
   // trust is harder to earn the higher it already is (losses stay full)
   if (delta > 0) delta = Math.max(1, Math.round(delta * (100 - S.trust) / 90));
   setTrust(S.trust + delta); floatDelta("trustNum", delta);
+  if (!item.silent && delta) S.moves.push({ a: o ? o.t : _t("(diam)", "(silence)"), d: delta });
   if (de){ setElite(S.elite + de); if (!$("eliteBox").classList.contains("hidden")) floatDelta("eliteNum", de, true); }
   setPromises();
   // the room reacts: a crowd where people are physically present, a small cue in the online forums
@@ -2833,7 +2901,7 @@ function chapterStart(n, title, scene, extra, track){
   if (scene === "sidang" || scene === "hall") sfx("palu", .45, {delay:.4});
   stageWait();
   // saved before the cool-down, so continuing a chapter applies it only once
-  saveGame(n);
+  saveGame(n); S.moves = [];
   if (n) logProgress("bab", {bab:n});
   // the elite cool down a little between chapters
   if (n >= 3) setElite(S.elite - 10);
@@ -2868,6 +2936,13 @@ function metersHTML(from = null){
   if (!$("promBox").classList.contains("hidden")) h += `<div class="mtr">${_t("Janji Tertunda", "Pending Promises")}<b>${S.promises.length}</b></div>`;
   return h + `</div>`;
 }
+// chapter-end summary: the two answers that moved trust the most (at least 4 either way)
+function movesHTML(){
+  const top = S.moves.filter(m => Math.abs(m.d) >= 4).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 2);
+  if (!top.length) return "";
+  return `<p class="moves-title">${_t("Jawaban yang paling menentukan", "The answers that mattered most")}</p><ul class="ledger">${top.map(m =>
+    `<li><span class="t ${m.d > 0 ? "up" : "down"}">${m.d > 0 ? "+" : "−"}${Math.abs(m.d)}</span>${htmlEsc(m.a)}</li>`).join("")}</ul>`;
+}
 function ledgerHTML(){
   const items = [...S.ev].map(k => `<li><span class="t ev">${_t("Bukti", "Evidence")}</span>${EVIDENCE[k].text}</li>`)
     .concat(S.promises.map(id => `<li><span class="t pr">${_t("Janji", "Promise")}</span>${_t(cap(PROMISES[id]) + ". Rakyat akan menagihnya.", "You promised to " + PROMISES[id] + ". The people will collect.")}</li>`));
@@ -2886,7 +2961,7 @@ async function chapterEnd(n, ends, next, forceKey, voBase = "bab" + n){
   const parts = [{tag:"h2", text:_t(`Bab ${n} Selesai`, `Chapter ${n} Complete`)}, {tag:"div", cls:"headline", text:headline}, {tag:"p", cls:"story", text:sub}];
   if (next) parts.push({tag:"p", cls:"next", text:_t(`Bersambung ke Bab ${n + 1}: ${next}.`, `Continued in Chapter ${n + 1}: ${next}.`)});
   await card({ vo:`${voBase}_akhir_${key}`, mark:n, btn: next ? _t(`Lanjut ke Bab ${n + 1}`, `Go to Chapter ${n + 1}`) : _t("Lanjut", "Continue"), parts,
-    after: metersHTML(RP.base ? RP.base.trust : null) + ledgerHTML() + statsHTML(ST, _t(`Statistik mengetik Bab ${n}`, `Typing stats, Chapter ${n}`)) });
+    after: metersHTML(RP.base ? RP.base.trust : null) + movesHTML() + ledgerHTML() + statsHTML(ST, _t(`Statistik mengetik Bab ${n}`, `Typing stats, Chapter ${n}`)) });
   statsReset();
 }
 
@@ -2895,7 +2970,7 @@ const SAVE_KEY = "suara-terakhir-simpanan-2" + (UJI ? "-uji" : ""); // -2: the c
 // chapter start: the state is copied (later answers must not change it) and the step log starts empty
 function saveGame(n){
   RP.base = JSON.parse(JSON.stringify({ n, name:S.name, sapa:S.sapa, mode:S.mode, cps:S.cps, trust:S.trust, elite:S.elite,
-    ev:[...S.ev], promises:S.promises, safe:S.safe, flags:S.flags, sold:S.sold, from:S.from, run:S.run, all:ALL }));
+    ev:[...S.ev], promises:S.promises, safe:S.safe, flags:S.flags, sold:S.sold, from:S.from, run:S.run, all:ALL, noType:!!S.noType }));
   RP.log = [];
   writeSave();
 }
@@ -2956,6 +3031,9 @@ const CHAPTER_TITLES = [
   if (UJI) return ujiRow();
   const found = endingsFound(); if (!found.length) return;
   $("foundCount").textContent = _t(`Ending ditemukan: ${found.length} dari ${ENDING_ORDER.length}`, `Endings found: ${found.length} of ${ENDING_ORDER.length}`);
+  $("galBtn").textContent = _t("Lihat semua ending dan petunjuknya", "See all endings and hints");
+  $("galBtn").onclick = () => openNews(true);
+  $("galBtn").classList.remove("hidden");
   $("babLbl").textContent = _t("Mulai dari", "Start from");
   $("babSel").innerHTML = CHAPTER_TITLES.map(([id, en], i) => `<option value="${i + 1}">${i ? _t(`Bab ${i + 1}: ${id}`, `Chapter ${i + 1}: ${en}`) : _t("Awal cerita", "The beginning")}</option>`).join("");
   $("babNote").textContent = _t("Mulai dari tengah: kepercayaan kembali ke 50, tanpa bukti dan janji, dan skornya tidak masuk papan skor.",
@@ -3918,7 +3996,7 @@ $("contBtn").onclick = async () => {
   const d = loadGame(); if (!d) return;
   audioInit(); A.ctx.resume();
   Object.assign(S, { name:d.name, first:d.name.split(" ")[0], sapa:d.sapa, mode:d.mode, relaxed:d.mode === "santai", cps:d.cps,
-    ev:new Set(d.ev), from:d.from, done:new Set(Array.from({length:d.n - d.from}, (_, i) => d.from + i)), promises:d.promises, safe:d.safe, flags:d.flags || {}, sold:!!d.sold, run:d.run });
+    ev:new Set(d.ev), from:d.from, done:new Set(Array.from({length:d.n - d.from}, (_, i) => d.from + i)), promises:d.promises, safe:d.safe, flags:d.flags || {}, sold:!!d.sold, run:d.run, noType:!!d.noType });
   if (!S.run) startRun();
   if (d.all) Object.assign(ALL, d.all); // typing stats of the chapters already played
   if (d.st){ ST.buckets = d.st.buckets; for (const k of ST_KEYS) ST[k] = d.st[k]; } // this chapter's, up to the checkpoint
