@@ -2184,7 +2184,8 @@ const NEWS = [
     ["Janji baru yang bisa ditagih: mengembalikan mobil dinas dan mengajak semua pejabat ikut.", "A new promise that can come back to haunt you: returning your official car and getting every official to follow."],
     ["Prolog dibuka dengan kabar tunjangan rumah anggota dewan yang naik, dan Bab 7 kini punya tenggat 60 hari dari majelis.", "The Prologue opens with news of the lawmakers' housing allowance going up, and Chapter 7 now runs on the assembly's 60-day deadline."],
     ["Berita berjalan di siniar Bab 2 memuat minimarket desa yang diminta tutup demi koperasi.", "The news ticker in Chapter 2's podcast now reports village minimarkets told to close for cooperative stores."],
-    ["Kolom komentar kini tersusun seperti utas: komentar terbaru di atas, dan balasanmu muncul tepat di bawah komentar yang kamu jawab.", "The comment section now reads like a thread: the newest comment sits on top, and your reply appears right under the comment you answered."]]},
+    ["Kolom komentar kini tersusun seperti utas: komentar terbaru di atas, dan balasanmu muncul tepat di bawah komentar yang kamu jawab.", "The comment section now reads like a thread: the newest comment sits on top, and your reply appears right under the comment you answered."],
+    ["Akun anonim kini memakai nama acak dengan empat angka, misalnya @andipratama8205, dan namanya berganti setiap kali muncul.", "Anonymous accounts now use a random name with four digits, such as @andipratama8205, and get a new one every time they post."]]},
   { ver:"v1.7", theme:["Pilihan dan Petunjuk", "Choices and Hints"], date:["11 Desember 2026", "11 December 2026"], items:[
     ["Pengaturan baru: Pilih tanpa mengetik. Ketuk atau klik jawaban untuk langsung mengirimnya. Permainan yang memakai ini tidak masuk papan skor.", "New setting: Choose without typing. Tap or click an answer to send it right away. A game that uses it does not go on the leaderboard."],
     ["Akhir bab kini menampilkan dua jawaban yang paling mengubah kepercayaan.", "Each chapter end now shows the two answers that moved trust the most."],
@@ -2909,11 +2910,15 @@ function addPost(who, text, kind = "", quiet = false){
   while (f.children.length > 7) f.lastChild.remove();
 }
 let feedQ = null; // the last comment the player may be answering
+// anonymous accounts: a random Indonesian name run together plus four digits, e.g. @andipratama8205
+const ANON_FIRST = ["andi","budi","dewi","rizky","siti","agus","putri","fajar","rina","dimas","yoga","nur","eka","bayu","sari","adit","wulan","hendra","fitri","joko"];
+const ANON_LAST = ["pratama","saputra","lestari","wijaya","hidayat","kurniawan","rahayu","setiawan","nugroho","permata","santoso","utami","firmansyah","maulana","anggraini","susanto"];
+const anonName = () => "@" + pick(ANON_FIRST) + pick(ANON_LAST) + (1000 + Math.floor(Math.random() * 9000));
 let noiseId = null;
 // a stream of hostile posts in the background (Bab 3)
 function feedNoise(pool, on){
   clearInterval(noiseId);
-  if (on) noiseId = setInterval(() => { const [h, t] = pick(pool); addPost(h, t, "hot", true); }, 2600);
+  if (on) noiseId = setInterval(() => { const [h, t] = pick(pool); addPost(h || anonName(), t, "hot", true); }, 2600);
 }
 
 // ---- chapter frame ----

@@ -419,15 +419,16 @@ function bab4Data(){
 // ---------------------------------------------------------------------
 // BAB 5: FITNAH (Kolom Komentar versi cepat; mekanik baru: salah ketik jadi plintiran)
 // ---------------------------------------------------------------------
+// null = akun anonim: namanya dibuat acak setiap kali muncul (anonName di index.html)
 const NOISE = [
-  ["@akun_baru_812", "Sudah kuduga, semua wakil rakyat sama saja."],
-  ["@rakyat_lelah", "#WakilRakyatPalsu"],
-  ["@bebas_bicara99", "Kembalikan uang rakyat!"],
+  [null, "Sudah kuduga, semua wakil rakyat sama saja."],
+  [null, "#WakilRakyatPalsu"],
+  [null, "Kembalikan uang rakyat!"],
   ["@pengamat_netral", "Tunggu klarifikasinya dulu, jangan langsung menghakimi."],
-  ["@akun_4471", "Mundur saja!"],
+  [null, "Mundur saja!"],
   ["@warga_muara", "Saya masih percaya, tetapi tolong jelaskan."],
   ["@sendaru_bersih", "Videonya terlalu rapi untuk disebut kebetulan."],
-  ["@anon_23019", "#WakilRakyatPalsu #WakilRakyatPalsu"]
+  [null, "#WakilRakyatPalsu #WakilRakyatPalsu"]
 ];
 function bab5Data(){
   return [
@@ -770,7 +771,7 @@ function bab8Sosmed(){
         {t:"Saya tidak bisa menjamin apa pun, tetapi saya yakin kalian aman.", vo:"b8_q2b_sb", d:-4, safe:true, r:"Satu jam kemudian, rekaman sadapan lain bocor. Balasanmu dijadikan bahan olok-olok."},
         {t:"Kalau mereka menyadap semua orang, berarti mereka takut pada semua orang.", vo:"b8_q2b_sc", d:+6, e:+4, r:"Kalimat itu menjadi tagar dalam sepuluh menit."}
       ]},
-    { who:"@akun_tanpa_nama", hot:true, q:"Siaran ini rekayasa! Dia hanya ingin terlihat seperti pahlawan sebelum ditangkap.", vo:"b8_q2",
+    { who:anonName(), hot:true, q:"Siaran ini rekayasa! Dia hanya ingin terlihat seperti pahlawan sebelum ditangkap.", vo:"b8_q2",
       opts:[
         {t:"Semua bukti saya terbuka. Silakan periksa, nilai sendiri.", vo:"b8_q2_a", d:+8, r:"Link ke semua dokumen dibagikan ribuan kali dalam lima menit."},
         {t:"Abaikan saja akun-akun seperti itu.", vo:"b8_q2_b", d:-2, r:"Diabaikan, akun itu justru makin ramai."},

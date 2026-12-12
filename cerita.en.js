@@ -421,15 +421,16 @@ function bab4Data(){
 // ---------------------------------------------------------------------
 // CHAPTER 5: SMEAR (fast Comment Section; new mechanic: typos become twisted headlines)
 // ---------------------------------------------------------------------
+// null = anonymous account: a random name is made each time it posts (anonName in index.html)
 const NOISE = [
-  ["@new_account_812", "Knew it. They're all the same."],
-  ["@tired_citizen", "#FakeRepresentative"],
-  ["@free_speech99", "Give the people their money back!"],
+  [null, "Knew it. They're all the same."],
+  [null, "#FakeRepresentative"],
+  [null, "Give the people their money back!"],
   ["@neutral_observer", "Wait for the explanation before you judge."],
-  ["@account_4471", "Just resign!"],
+  [null, "Just resign!"],
   ["@muara_resident", "I still believe in you, but please explain."],
   ["@clean_sendaru", "That video's way too neat to be a coincidence."],
-  ["@anon_23019", "#FakeRepresentative #FakeRepresentative"]
+  [null, "#FakeRepresentative #FakeRepresentative"]
 ];
 function bab5Data(){
   return [
@@ -772,7 +773,7 @@ function bab8Sosmed(){
         {t:"I cannot promise anything, but I am sure you are safe.", vo:"b8_q2b_sb", d:-4, safe:true, r:"An hour later, another tapped recording leaks. Your reply becomes a joke."},
         {t:"If they tap everyone, it means they are afraid of everyone.", vo:"b8_q2b_sc", d:+6, e:+4, r:"That line becomes a hashtag within ten minutes."}
       ]},
-    { who:"@no_name_account", hot:true, q:"This broadcast is staged! They just want to look like a hero before getting arrested.", vo:"b8_q2",
+    { who:anonName(), hot:true, q:"This broadcast is staged! They just want to look like a hero before getting arrested.", vo:"b8_q2",
       opts:[
         {t:"All my evidence is public. Go check it and judge for yourself.", vo:"b8_q2_a", d:+8, r:"Links to every document are shared thousands of times in five minutes."},
         {t:"Just ignore accounts like that.", vo:"b8_q2_b", d:-2, r:"Ignored, the account only gets louder."},
