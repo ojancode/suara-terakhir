@@ -29,7 +29,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | File | Teks | Catatan |
 |---|---|---|
 | `b1_q1_a` | Anggarannya sudah cair. Saya mau cari tahu uangnya lari ke mana. |  |
-| `b1_q1_b` | Hujannya memang ekstrem, ini murni faktor alam. |  |
+| `b1_q1_b` | Hujannya memang deras sekali, ini murni karena alam. |  |
 | `b1_q1_c` | Itu urusan dinas, bukan urusan saya. |  |
 | `b1_q1_sa` | Uangnya cair tiga tahun lalu, tanggulnya tidak ada. Saya akan telusuri ke mana uang itu pergi. | mode Sulit |
 | `b1_q1_sb` | Semua anggaran sedang kami evaluasi supaya kejadian ini tidak terulang. | mode Sulit |
@@ -44,16 +44,16 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b1_q3_b` | Saya setuju dengan Pak Menteri. |  |
 | `b1_q3_c` | Pak Menteri itu tidak tahu apa-apa. |  |
 | `b1_q3_sa` | Sampah itu memang masalah. Masalah yang lebih besar, tanggulnya tidak pernah dibangun. | mode Sulit |
-| `b1_q3_sb` | Pemerintah dan warga sama-sama punya andil di sini. | mode Sulit |
+| `b1_q3_sb` | Pemerintah dan warga sama-sama ikut salah di sini. | mode Sulit |
 | `b1_q3_sc` | Silakan Pak Menteri datang ke sini dan lihat sendiri. | mode Sulit |
 | `b1_q4_a` | Saya belum tahu. Yang jelas, bukti ini saya bawa ke dewan. |  |
 | `b1_q4_b` | Itu kayu tumbang biasa karena hujan deras. |  |
 | `b1_q4_c` | Ini pasti ulah perusahaan sawit. Besok mereka saya penjarakan! |  |
 | `b1_q4_sa` | Saya belum tahu. Yang jelas, bukti ini saya bawa ke dewan. | mode Sulit |
-| `b1_q4_sb` | Kelihatannya dari pembalakan liar. Kami akan selidiki. | mode Sulit |
+| `b1_q4_sb` | Kelihatannya dari penebangan liar. Kami akan selidiki. | mode Sulit |
 | `b1_q4_sc` | Saya tahu siapa pemiliknya. Besok namanya saya sebut. | mode Sulit |
 | `b1_q5_a` | Saya tidak akan berhenti sampai kalian punya rumah lagi. |  |
-| `b1_q5_b` | Sabar, ya, semua pasti ada hikmahnya. |  |
+| `b1_q5_b` | Sabar, ya, semua pasti ada pelajarannya. |  |
 | `b1_q5_c` | Jangan lupa pilih saya lagi pada pemilu nanti. |  |
 | `b1_q5_sa` | Saya tidak akan berhenti sampai kalian punya rumah lagi. | mode Sulit |
 | `b1_q5_sb` | Pemerintah akan mengganti semua rumah yang rusak. | mode Sulit |
@@ -65,7 +65,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 |---|---|---|
 | `b2_q1_a` | Datanya sedang saya telusuri. Hasilnya nanti saya umumkan di sini. |  |
 | `b2_q1_b` | Bantuan sedang dalam proses, mohon bersabar. |  |
-| `b2_q1_c` | Tanyakan saja ke kementerian, itu bukan wewenang saya. |  |
+| `b2_q1_c` | Tanyakan saja ke kementerian, itu bukan urusan saya. |  |
 | `b2_q1_sa` | Data penyalurannya sudah saya minta. Begitu keluar, saya umumkan di sini. | mode Sulit |
 | `b2_q1_sb` | Penyalurannya memang tertunda. Penyebabnya sedang kami cari. | mode Sulit |
 | `b2_q1_sc` | Besok pagi semua bantuan pasti sudah sampai ke posko. | mode Sulit |
@@ -105,10 +105,10 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b4_q3_sb` | Perusahaannya PT Cakrawala Sawit Sendaru, dan saya punya datanya. | mode Sulit |
 | `b4_q3_sc` | Biarkan hukum yang bekerja, saya tidak mau mendahului. | mode Sulit |
 | `b4_q4_a` | Warga juga harus bisa bernapas supaya bisa bekerja dan makan. |  |
-| `b4_q4_b` | Benar juga, investasi memang harus kita jaga bersama. |  |
+| `b4_q4_b` | Benar juga, para pemodal memang harus kita jaga bersama. |  |
 | `b4_q4_c` | Bapak dibayar berapa oleh perusahaan itu? |  |
 | `b4_q4_sa` | Investasi boleh, tetapi bukan dengan membakar paru-paru anak-anak kita. | mode Sulit |
-| `b4_q4_sb` | Kita cari jalan tengah, supaya investasi jalan dan hutan tetap ada. | mode Sulit |
+| `b4_q4_sb` | Kita cari jalan tengah, supaya usaha tetap jalan dan hutan tetap ada. | mode Sulit |
 | `b4_q4_sc` | Kalau investor itu melanggar hukum, izinnya harus dicabut hari ini. | mode Sulit |
 | `b5_q1_a` | Video itu tidak benar. Saya akan buktikan pakai data. |  |
 | `b5_q1_b` | Saya tidak perlu menjawab tuduhan murahan seperti ini. |  |
@@ -133,7 +133,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b5_q5_c` | Rasakan sekarang, kalian semua akan menyesal! |  |
 | `b5_q5_sa` | Saya maafkan. Yang membayar video ini, itu yang harus diusut sampai tuntas. | mode Sulit |
 | `b5_q5_sb` | Saya tidak dendam. Saya hanya ingin kembali bekerja untuk warga. | mode Sulit |
-| `b5_q5_sc` | Para pendengung itu dibayar Meja Bundar, nanti saya buktikan. | mode Sulit |
+| `b5_q5_sc` | Para buzzer itu dibayar Meja Bundar, nanti saya buktikan. | mode Sulit |
 
 ### Bab 4
 
@@ -143,7 +143,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b6_q1_b` | Mungkin ada baiknya juga, supaya penyadapan tidak disalahgunakan. |  |
 | `b6_q1_c` | Revisi ini dibuat oleh para koruptor itu sendiri! |  |
 | `b6_q1_sa` | Kalau menyadap harus menunggu izin, kita akan selalu terlambat satu langkah. | mode Sulit |
-| `b6_q1_sb` | Dewan Pengawas itu perlu, asal tidak memperlambat penyidikan. | mode Sulit |
+| `b6_q1_sb` | Dewan Pengawas itu perlu, asal tidak memperlambat pengusutan kasus. | mode Sulit |
 | `b6_q1_sc` | Siapa pun yang mendukung revisi ini sedang melindungi dirinya sendiri. | mode Sulit |
 | `b6_q2_a` | Pasal yang membatasi penyadapan itu, itulah buktinya. |  |
 | `b6_q2_b` | Saya memang belum punya bukti, tetapi perasaan saya mengatakan begitu. |  |
@@ -155,7 +155,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b6_q3_b` | Kita tunggu hasil penyelidikan resmi saja. |  |
 | `b6_q3_c` | Itu bohong besar, dan semua orang tahu itu! |  |
 | `b6_q3_sa` | Nelayan justru kehilangan jalur melaut karena pagar itu. | mode Sulit |
-| `b6_q3_sb` | Kalau memang swadaya, dari mana uang untuk 30 kilometer bambu? | mode Sulit |
+| `b6_q3_sb` | Kalau memang gotong royong, dari mana uang untuk 30 kilometer bambu? | mode Sulit |
 | `b6_q3_sc` | Penyelidikan harus dibuka agar semuanya jelas. | mode Sulit |
 | `b6_q3_x` | Ada 263 sertifikat untuk bidang di atas laut. Pemiliknya bukan nelayan. | bukti: sertifikat |
 | `b6_q4_a` | Saya membawa suara warga yang selama ini tidak pernah didengar. |  |
@@ -164,7 +164,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b6_q4_sa` | Data bantuan sosial yang selama ini disembunyikan, saya yang membukanya. | mode Sulit |
 | `b6_q4_sb` | Hasilnya mungkin belum kelihatan. Saya tetap jalan terus. | mode Sulit |
 | `b6_q4_sc` | Keributan ini terjadi karena ada yang terganggu oleh kebenaran. | mode Sulit |
-| `b6_q4_x1` | Lihat citra satelit ini. Di situ kelihatan siapa yang membakar hutan kita. | bukti: satelit |
+| `b6_q4_x1` | Lihat foto satelit ini. Di situ kelihatan siapa yang membakar hutan kita. | bukti: satelit |
 | `b6_q4_x2` | Nomor di kayu banjir itu cocok dengan izin tebang perusahaan sawit tadi. | bukti: kayu |
 | `b6_q5_a` | Lembaga Antikorupsi itu milik rakyat. Rakyat berhak menjaganya. |  |
 | `b6_q5_b` | Saya menghormati semua pendapat yang ada malam ini. |  |
@@ -188,7 +188,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b7_q2_b` | Nanti akan saya serahkan buktinya setelah sidang ini selesai. |  |
 | `b7_q2_c` | Saudara sendiri ikut menikmati uangnya, bukan? |  |
 | `b7_q2_sa` | Di atas kertas, bantuan tersalurkan seratus persen. Posko-posko yang saya datangi kosong. | mode Sulit |
-| `b7_q2_sb` | Buktinya sedang diverifikasi. Nanti saya serahkan ke pimpinan. | mode Sulit |
+| `b7_q2_sb` | Buktinya sedang dicek ulang. Nanti saya serahkan ke pimpinan. | mode Sulit |
 | `b7_q2_sc` | Menteri Sosial sudah dicopot, dan itu sudah menjadi bukti tersendiri. | mode Sulit |
 | `b7_q2_x` | Laporan penyaluran mencatat 4.200 keluarga penerima. Kolom tanda tangannya kosong semua. | bukti: bansos |
 | `b7_q3_a` | Ini bukan tuduhan, Pak. Data perizinannya terbuka, siapa saja bisa memeriksa. |  |
@@ -199,12 +199,12 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b7_q3_sc` | Biarkan penegak hukum yang menilai apakah ini fitnah atau bukan. | mode Sulit |
 | `b7_q3_x` | Komisaris pemegang izin impor tunggal itu Haryo Darsono. Adik kandung Bapak sendiri. | bukti: impor |
 | `b7_q4_a` | Bentuk panitia khusus untuk menyelidiki semua kasus ini secara terbuka. |  |
-| `b7_q4_b` | Saya hanya ingin semua pihak merenungkan apa yang terjadi. |  |
+| `b7_q4_b` | Saya hanya ingin semua pihak memikirkan apa yang terjadi. |  |
 | `b7_q4_c` | Tangkap Pak Darsono hari ini juga! |  |
 | `b7_q4_sa` | Bentuk panitia khusus yang terbuka, dan biarkan publik ikut mengawasi. | mode Sulit |
-| `b7_q4_sb` | Saya menyerahkan berkas ini kepada pimpinan untuk ditindaklanjuti. | mode Sulit |
+| `b7_q4_sb` | Saya menyerahkan berkas ini kepada pimpinan untuk diurus lebih lanjut. | mode Sulit |
 | `b7_q4_sc` | Hentikan pembahasan revisi undang-undang sampai semua kasus ini tuntas. | mode Sulit |
-| `b7_q4_x` | Saya minta panitia khusus, mulai dari citra satelit kebakaran di konsesi PT Cakrawala Sawit Sendaru. | bukti: satelit |
+| `b7_q4_x` | Saya minta panitia khusus, mulai dari foto satelit kebakaran di kebun PT Cakrawala Sawit Sendaru. | bukti: satelit |
 | `b7_q5_a` | Silakan copot kursi saya. Apa yang sudah terbuka tidak bisa ditutup lagi. |  |
 | `b7_q5_b` | Saya akan mengikuti semua prosedur yang berlaku. |  |
 | `b7_q5_c` | Saya tidak akan pergi. Saya lawan sampai akhir! |  |
@@ -270,12 +270,12 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b9_q1_b` | Karena rakyat yang meminta, dan saya tidak pernah menolak permintaan rakyat. |   |
 | `b9_q1_c` | Pantas atau tidak, biarlah dewan yang terhormat yang menilai. |   |
 | `b9_q1_sa` | Pantas itu urusan nanti. Yang jelas, kursi itu tidak boleh kembali ke Meja Bundar. |  mode Sulit |
-| `b9_q1_sb` | Dua juta tanda tangan itu amanat, dan amanat tidak boleh saya tolak. |  mode Sulit |
-| `b9_q1_sc` | Saya menyerahkan penilaian itu sepenuhnya kepada kebijaksanaan dewan. |  mode Sulit |
+| `b9_q1_sb` | Dua juta tanda tangan itu titipan rakyat, dan titipan itu tidak boleh saya tolak. |  mode Sulit |
+| `b9_q1_sc` | Saya menyerahkan penilaian itu sepenuhnya kepada dewan. |  mode Sulit |
 | `b9_q2_a` | Panitia khusus tetap berjalan. Dukungan yang bersyarat bukan dukungan, itu harga. |   |
 | `b9_q2_b` | Kita bisa menunda panitia khusus sampai suasana lebih tenang. |   |
 | `b9_q2_c` | Kalian takut karena nama kalian sendiri ada di berkas itu! |   |
-| `b9_q2_sa` | Panitia khusus tidak saya tukar dengan suara mana pun, termasuk suara fraksi Saudara. |  mode Sulit |
+| `b9_q2_sa` | Panitia khusus tidak saya tukar dengan suara mana pun, termasuk suara kubu Saudara. |  mode Sulit |
 | `b9_q2_sb` | Stabilitas memang penting. Jadwal panitia khusus bisa kita atur ulang bersama. |  mode Sulit |
 | `b9_q2_sc` | Panitia khusus bukan milik saya. Tanyakan kepada warga yang menunggu hasilnya. |  mode Sulit |
 | `b9_q3_a` | Saya tidak menjanjikan angka. Saya menjanjikan anggaran yang bisa dibaca siapa saja. |   |
@@ -289,7 +289,7 @@ Diputar setelah pemain mengetik kalimat lalu menekan Enter. Rekam dua versi deng
 | `b9_q4_c` | Kalau begitu, Presiden mencari pengeras suara, bukan wakil. |   |
 | `b9_q4_sa` | Saya akan menghormati Presiden, dan tetap menulis sendiri apa yang saya ucapkan. |  mode Sulit |
 | `b9_q4_sb` | Naskah dari Istana tentu saya terima sebagai bagian dari kerja sama. |  mode Sulit |
-| `b9_q4_sc` | Saya bersedia berkonsultasi, selama yang saya ucapkan tetap bisa saya pertanggungjawabkan. |  mode Sulit |
+| `b9_q4_sc` | Saya bersedia berkonsultasi, selama yang saya ucapkan tetap jujur dan bisa saya jelaskan. |  mode Sulit |
 | `b9_q5_a` | Yang ini ditawarkan warga. Kalau saya berubah, tagih saya seperti kalian menagih janji. |   |
 | `b9_q5_b` | Mungkin tidak ada bedanya. Karena itu, saya butuh kalian tetap mengawasi. |   |
 | `b9_q5_c` | Itu pertanyaan yang tidak pantas untuk hari sepenting ini. |   |
