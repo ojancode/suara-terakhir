@@ -966,12 +966,12 @@ function bab9Data(){
 function bab9Putusan(){
   return { q:"The house is ready to vote. Do you accept this nomination or not?", vo:"b9_q6", prompt:"Your decision",
     opts:[
-      {t:"I accept, and I will keep speaking up from the inside.", vo:"b9_q6_a", d:+4, flag:"vp_terima", r:"The Chair bangs the gavel. The vote begins."},
+      {t:"I accept. My first priority as vice president is Papua.", vo:"b9_q6_a", d:+4, flag:"vp_terima", r:"The Chair bangs the gavel. The vote begins."},
       {t:"I decline. My voice is more useful outside the Palace fence.", vo:"b9_q6_b", d:+6, flag:"vp_tolak", r:"The chamber falls silent, then the public gallery stands up and applauds."},
       {t:"I accept whatever this honorable house decides.", vo:"b9_q6_c", d:-4, safe:true, flag:"vp_pasrah", r:"The Chair bangs the gavel. The coalition benches trade smiles."}
     ],
     sulit:[
-      {t:"I accept this nomination. That evidence folder comes with me to the Palace.", vo:"b9_q6_sa", d:+4, flag:"vp_terima", r:"The Chair bangs the gavel. The vote begins."},
+      {t:"I accept this nomination, and Papua will be my first priority.", vo:"b9_q6_sa", d:+4, flag:"vp_terima", r:"The Chair bangs the gavel. The vote begins."},
       {t:"I do not accept it. I am more useful as the one who collects on promises.", vo:"b9_q6_sb", d:+6, flag:"vp_tolak", r:"The chamber falls silent, then the public gallery stands up and applauds."},
       {t:"I accept, and I am ready to adjust to the direction of the house.", vo:"b9_q6_sc", d:-4, safe:true, flag:"vp_pasrah", r:"The Chair bangs the gavel. The coalition benches trade smiles."}
     ]};
@@ -1019,10 +1019,10 @@ const ENDINGS = {
     p1:"You turn down the seat in front of the whole house. From outside the Palace fence, you lead the special committee that tears the Round Table out by the roots. The vice president's seat finally goes to someone who knows they're being watched.",
     p2:"Ten years later, the levee in Muara stands strong, rice prices are steady, and the sky over West Sendaru is blue again." },
   wapres: { kicker:"The End", title:"The Second Seat", lb:"Kursi Kedua",
-    p1:"The house elects you by seven votes. On inauguration day, you carry the same folder into the Palace and set it on the cabinet table. The special committee keeps working, and this time its files can't be shoved in a drawer.",
+    p1:"The house elects you by seven votes. On inauguration day, you carry the same folder into the Palace and set it on the cabinet table. The special committee keeps working, and this time its files can't be shoved in a drawer. Your first working visit as vice president is to Papua.",
     p2:"Five years later, the people of Muara still call you to collect on your word. You still pick up the phone yourself." },
   serep: { kicker:"The End", title:"The Spare Tire", lb:"Ban Serep",
-    p1:"The house elects you with almost no resistance. Your speeches arrive from the Palace every morning, and the special committee is postponed indefinitely. You cut ribbons, open seminars, and smile from billboards.",
+    p1:"The house elects you with almost no resistance. Your speeches arrive from the Palace every morning, and the special committee is postponed indefinitely. You cut ribbons, open seminars, and smile from billboards. Papua, which should have been your first priority, only ever appears in the speeches the Palace sends you.",
     p2:"In the newsroom, Nadia crosses your name off her list of sources." },
   martir: { kicker:"The End", title:"Martyr", lb:"Martir",
     p1:"That morning, you're arrested anyway. But the recording of your last broadcast is played on campuses, in markets, and at night watch posts. The people carry on what you started.",

@@ -964,12 +964,12 @@ function bab9Data(){
 function bab9Putusan(){
   return { q:"Dewan siap memungut suara. Saudara menerima pencalonan ini atau tidak?", vo:"b9_q6", prompt:"Keputusanmu",
     opts:[
-      {t:"Saya terima, dan saya akan tetap bersuara dari dalam.", vo:"b9_q6_a", d:+4, flag:"vp_terima", r:"Ketua mengetuk palu. Pemungutan suara dimulai."},
+      {t:"Saya terima. Prioritas pertama saya sebagai wakil presiden adalah Papua.", vo:"b9_q6_a", d:+4, flag:"vp_terima", r:"Ketua mengetuk palu. Pemungutan suara dimulai."},
       {t:"Saya menolak. Suara saya lebih berguna di luar pagar Istana.", vo:"b9_q6_b", d:+6, flag:"vp_tolak", r:"Ruang sidang terdiam, lalu balkon pengunjung berdiri dan bertepuk tangan."},
       {t:"Saya terima apa pun keputusan dewan yang terhormat.", vo:"b9_q6_c", d:-4, safe:true, flag:"vp_pasrah", r:"Ketua mengetuk palu. Kursi koalisi saling melempar senyum."}
     ],
     sulit:[
-      {t:"Saya terima pencalonan ini. Map bukti itu ikut saya bawa ke Istana.", vo:"b9_q6_sa", d:+4, flag:"vp_terima", r:"Ketua mengetuk palu. Pemungutan suara dimulai."},
+      {t:"Saya terima pencalonan ini, dan Papua menjadi prioritas pertama saya.", vo:"b9_q6_sa", d:+4, flag:"vp_terima", r:"Ketua mengetuk palu. Pemungutan suara dimulai."},
       {t:"Saya tidak menerimanya. Saya lebih berguna sebagai orang yang menagih.", vo:"b9_q6_sb", d:+6, flag:"vp_tolak", r:"Ruang sidang terdiam, lalu balkon pengunjung berdiri dan bertepuk tangan."},
       {t:"Saya terima, dan saya siap menyesuaikan diri dengan arahan dewan.", vo:"b9_q6_sc", d:-4, safe:true, flag:"vp_pasrah", r:"Ketua mengetuk palu. Kursi koalisi saling melempar senyum."}
     ]};
@@ -1016,10 +1016,10 @@ const ENDINGS = {
     p1:"Kamu menolak kursi itu di depan seluruh dewan. Dari luar pagar Istana, kamu memimpin panitia khusus yang membongkar Meja Bundar sampai ke akarnya. Kursi wakil presiden akhirnya diisi orang yang tahu bahwa ia sedang diawasi.",
     p2:"Sepuluh tahun kemudian, tanggul di Muara berdiri kokoh, harga beras stabil, dan langit Sendaru Barat kembali biru." },
   wapres: { kicker:"Ending", title:"Kursi Kedua",
-    p1:"Dewan memilihmu dengan selisih tujuh suara. Pada hari pelantikan, kamu membawa map yang sama ke Istana dan menaruhnya di meja rapat kabinet. Panitia khusus tetap bekerja, dan kali ini berkasnya tidak bisa disimpan di laci.",
+    p1:"Dewan memilihmu dengan selisih tujuh suara. Pada hari pelantikan, kamu membawa map yang sama ke Istana dan menaruhnya di meja rapat kabinet. Panitia khusus tetap bekerja, dan kali ini berkasnya tidak bisa disimpan di laci. Kunjungan kerja pertamamu sebagai wakil presiden adalah ke Papua.",
     p2:"Lima tahun kemudian, warga Muara masih meneleponmu untuk menagih. Kamu masih mengangkat teleponnya sendiri." },
   serep: { kicker:"Ending", title:"Ban Serep",
-    p1:"Dewan memilihmu hampir tanpa perlawanan. Naskah pidatomu datang dari Istana setiap pagi, dan panitia khusus ditunda sampai waktu yang tidak ditentukan. Kamu menggunting pita, membuka seminar, dan tersenyum di baliho.",
+    p1:"Dewan memilihmu hampir tanpa perlawanan. Naskah pidatomu datang dari Istana setiap pagi, dan panitia khusus ditunda sampai waktu yang tidak ditentukan. Kamu menggunting pita, membuka seminar, dan tersenyum di baliho. Papua, yang seharusnya menjadi prioritas pertama, hanya muncul di naskah pidato kiriman Istana.",
     p2:"Di ruang redaksi, Nadia mencoret namamu dari daftar narasumber." },
   martir: { kicker:"Ending", title:"Martir",
     p1:"Pagi itu, kamu tetap ditangkap. Namun, rekaman siaran terakhirmu diputar di kampus, pasar, dan pos ronda. Rakyat melanjutkan apa yang kamu mulai.",
