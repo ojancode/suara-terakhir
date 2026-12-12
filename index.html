@@ -513,7 +513,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .mode:has(input:checked) .k::after{transform:scale(1)}
 .mode:has(input:focus-visible){outline:2px solid #7a1f1f;outline-offset:-3px}
 /* flat, solid buttons: no glow, no lift; the press is a small scale-down */
-.cta{display:inline-flex;align-items:center;gap:12px;min-height:48px;font:600 17px/1 Inter,sans-serif;padding:14px 24px;border-radius:12px;border:0;background:var(--accent);color:#16130c;transition:background-color .15s var(--ease),transform .1s var(--ease);margin-top:4px}
+.cta{display:inline-flex;align-items:center;gap:12px;min-height:48px;font:600 17px/1 Inter,sans-serif;padding:14px 24px;border-radius:6px;border:0;background:var(--accent);color:#16130c;transition:background-color .15s var(--ease),transform .1s var(--ease);margin-top:4px}
 .cta:hover{background:#f6cd6a;color:#16130c}
 .cta:active{transform:scale(.97)}
 .cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -564,7 +564,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #title .live{z-index:2;top:14px;left:22px;gap:9px;font:700 11.5px/1 var(--cv-mono);letter-spacing:.14em;color:var(--cv-ivory);text-shadow:0 2px 10px rgba(0,0,0,.9)}
 #title .live .dot{width:8px;height:8px;background:#ef4444;box-shadow:0 0 10px rgba(239,68,68,.9),0 0 0 3px rgba(239,68,68,.24);animation:cvLive 1.7s ease-in-out infinite}
 @keyframes cvLive{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.86)}}
-#title .kicker{font:italic 400 clamp(15.5px,1.32vw,18.5px)/1.4 var(--cv-display);color:#cdd4de;margin-bottom:5px;text-shadow:0 2px 12px rgba(0,0,0,.95)}
+#title .kicker{font:italic 500 clamp(15.5px,1.32vw,18.5px)/1.4 var(--cv-display);color:#eef1f5;margin-bottom:5px;justify-self:center;align-self:center;width:fit-content;margin-inline:auto;padding:2px 12px;border-radius:6px;background:rgba(8,10,14,.62);text-shadow:0 1px 2px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.8)}
 #title h1.logo{font-family:var(--cv-display);font-weight:400;font-size:clamp(53px,6.2vw,86px);line-height:.91;letter-spacing:-.015em;margin-bottom:12px;min-height:0;
   text-shadow:0 4px 14px rgba(0,0,0,.95),0 14px 34px rgba(0,0,0,.85)}
 #title .logo span:first-child{color:var(--cv-ivory)}
@@ -587,11 +587,13 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #title .mode b{font:400 16.8px/1.18 var(--cv-display);color:#191512}
 #title .mode small{font:400 11.5px/1.38 var(--cv-sans);color:#4f4437}
 #title .starts{gap:12px;margin-bottom:4px}
-#title .cta{margin-top:0;min-height:44px;font:700 14.4px/1 var(--cv-sans);padding:11px 19px;border-radius:8px;gap:9px;background:var(--cv-gold);color:#17120a;box-shadow:0 8px 24px rgba(0,0,0,.55);transition:background-color .18s ease,transform .14s ease}
+#title .cta{margin-top:0;min-height:44px;font:700 14.4px/1 var(--cv-sans);padding:11px 19px;border-radius:6px;gap:9px;background:var(--cv-gold);color:#17120a;box-shadow:0 8px 24px rgba(0,0,0,.55);transition:background-color .18s ease,transform .14s ease}
 #title .cta:hover{background:var(--cv-gold-hover);color:#17120a;transform:translateY(-1px)}
 #title .cta kbd{font:700 11px/1 var(--cv-mono);padding:2px 6px;border-radius:4px;background:rgba(23,18,10,.15);border:1px solid rgba(23,18,10,.24);color:#17120a}
 #title .cta.ghost{background:rgba(10,13,18,.78);border:1.5px solid var(--cv-gold);color:var(--cv-gold);font-weight:600;padding:10px 19px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #title .cta.ghost:hover{background:rgba(245,185,53,.14);color:var(--cv-gold)}
+#title .cta.quiet{background:none;box-shadow:none;color:#e6eaf0;font-weight:600;padding:11px 12px;text-decoration:underline;text-decoration-color:rgba(230,234,240,.4);text-underline-offset:4px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#title .cta.quiet:hover{background:none;color:var(--cv-gold);text-decoration-color:var(--cv-gold);transform:none}
 #title .credit{z-index:1;left:20px;right:auto;bottom:42px;max-width:450px;padding:0;text-align:left;font:400 11.2px/1.45 var(--cv-sans);color:#8b94a0}
 #title .ticker{z-index:2;height:34px;background:#080a0e;border-top:1px solid rgba(246,242,233,.12)}
 #title .ticker .tag{padding:0 14px;background:#b91c1c;font:700 11px/1 var(--cv-mono);letter-spacing:.08em}
@@ -603,8 +605,9 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
   #title h1.logo{font-size:44px}
   #title .modes{grid-template-columns:1fr}
   #title .mode + .mode{border-left:0;border-top:1px solid rgba(122,31,31,.22)}
-  #title .starts{width:100%;flex-direction:column}
+  #title .starts{width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 16px}
   #title .cta{width:100%;justify-content:center}
+  #title .cta.quiet{width:auto}
   #title .credit{position:static;margin:14px auto 0;text-align:center;left:auto}
 }
 @media (prefers-reduced-motion:reduce){#title .cv-breathe,#title .cv-laugh,#title .cv-sleepy,#title .live .dot,#title .cv-rule{animation:none}}
@@ -630,7 +633,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .gallery .share span{font:400 12.5px/1.4 Inter,sans-serif;color:var(--muted)}
 
 /* ---- name: member ID card ---- */
-.idcard{width:min(560px,100%);border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#f4ecd9,#e6d8b6);color:#22201a;box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:left;animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards}
+.idcard{width:min(560px,100%);border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#f4ecd9,#e6d8b6);color:#22201a;box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:left;animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards}
 .id-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#7a1f1f;color:#f2d38a}
 .id-head small{display:block;font:500 12px/1.3 Inter,sans-serif;color:#f2d38a}
 .id-head b{font:700 18px/1.25 "Playfair Display",Georgia,serif;color:#fff3d6}
@@ -644,7 +647,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .idcard .field:focus{outline:none;border-bottom-color:#7a1f1f}
 .idcard .field::placeholder{color:#6a5f45;font-weight:500}
 .idcard .err{color:#9b1c1c;font-size:12.5px;min-height:1.3em;text-align:left}
-.seg{display:inline-flex;border:1.5px solid rgba(90,70,30,.65);border-radius:999px;overflow:hidden;align-self:flex-start;margin-bottom:6px}
+.seg{display:inline-flex;border:1.5px solid rgba(90,70,30,.65);border-radius:6px;overflow:hidden;align-self:flex-start;margin-bottom:6px}
 .seg label{cursor:pointer;color:#3b3527}
 .seg span{display:block;padding:14px 22px;font:600 15px/1 Inter,sans-serif}
 .seg label:has(input:checked) span{background:#7a1f1f;color:#fff3d6}
@@ -656,7 +659,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .sign-head{display:flex;align-items:center;justify-content:space-between;min-height:20px}
 .sign-clear{font:600 12px/1 Inter,sans-serif;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:#7a1f1f;cursor:pointer}
 .sign-clear:hover{background:rgba(122,31,31,.1);color:#7a1f1f}
-#signPad{display:block;width:100%;height:96px;background:#fff;background-clip:padding-box;border:1px solid rgba(110,85,30,.46);border-radius:8px;cursor:crosshair;touch-action:none;
+#signPad{display:block;width:100%;height:96px;background:#fbf6ea;background-clip:padding-box;border:1px solid rgba(110,85,30,.46);border-radius:6px;cursor:crosshair;touch-action:none;
   background-image:linear-gradient(#cdbf9c,#cdbf9c);background-repeat:no-repeat;background-size:calc(100% - 40px) 1px;background-position:20px calc(100% - 24px)}
 #signPad:focus-visible{outline:2px solid #7a1f1f;outline-offset:2px}
 .sign-hint{font-size:13px;color:#6a5f45}
@@ -670,7 +673,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #confirmBox{z-index:20;background:rgba(5,6,9,.8)}
 /* leaderboard: a notice pinned to the parliament board, only for players who finished every chapter */
 #board{z-index:15;background:rgba(5,6,9,.86)}
-.lb{width:min(560px,100%);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;text-align:left;background:linear-gradient(160deg,#f4ecd9,#e9dcbd);color:#22201a;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.lb{width:min(560px,100%);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;text-align:left;background:linear-gradient(160deg,#f4ecd9,#e9dcbd);color:#22201a;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .lb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 12px;border-bottom:1px solid rgba(34,32,26,.12)}
 .lb-head small{display:block;font:500 12px/1.4 Inter,sans-serif;color:#6a5f45;margin-bottom:4px}
 .overlay .lb h2{font:700 26px/1.15 "Playfair Display",Georgia,serif;color:#1d1b16;min-height:0}
@@ -715,7 +718,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 #histBox .lb .hist .empty{border:0;padding:16px 0;color:#6a5f45;font:400 14px/1.5 Inter,sans-serif}
 .st-body{overflow:auto;padding:16px 20px 20px;display:grid;gap:20px;border-top:1px solid rgba(34,32,26,.12)}
 .st-body fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}
-.st-body legend{font:600 12px/1.4 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a1f1f;padding:0;margin-bottom:6px}
+.st-body legend{font:600 13px/1.4 Inter,sans-serif;color:#7a1f1f;padding:0;margin-bottom:6px}
 .st-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;font:500 14px/1.3 Inter,sans-serif;color:#22201a}
 .st-row input[type=range]{grid-column:1/-1;width:100%;min-height:32px;margin:0;accent-color:#7a1f1f}
 #settings .st-row label{display:block;justify-content:flex-start;color:#22201a;font:500 14px/1.3 Inter,sans-serif}
@@ -730,7 +733,7 @@ body.menu #world{animation:drift 26s ease-in-out infinite alternate}
 .st-check small{display:block;font:400 12px/1.4 Inter,sans-serif;color:#6a5f45;margin-top:2px}
 #settings .lb :focus-visible{outline:2px solid #7a1f1f;outline-offset:2px}
 .st-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px 16px;border-top:1px solid rgba(34,32,26,.12)}
-.st-foot button{min-height:44px;padding:0 18px;border-radius:4px;font:500 14px/1 Inter,sans-serif}
+.st-foot button{min-height:44px;padding:0 18px;border-radius:6px;font:500 14px/1 Inter,sans-serif}
 #stReset{background:transparent;border:1px solid rgba(34,32,26,.3);color:#5e553f}
 #stRestart{justify-self:start;min-height:44px;padding:0 16px;border-radius:4px;background:transparent;border:1px solid rgba(122,31,31,.45);color:#7a1f1f;font:500 14px/1 Inter,sans-serif}
 #stRestart:hover{background:rgba(122,31,31,.08)}
@@ -1026,7 +1029,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
       <label class="mode"><input class="sr-only" type="radio" name="mode" value="normal" checked><span class="k">2</span><b>Normal</b><small>Tiga jawaban, waktu yang longgar.</small></label>
       <label class="mode"><input class="sr-only" type="radio" name="mode" value="sulit"><span class="k">3</span><b>Sulit</b><small>Jawaban menjebak, waktu lebih ketat.</small></label>
     </div></div>
-    <div class="starts"><button id="startBtn" class="cta">Mulai Bermain <kbd>Enter</kbd></button><button id="contBtn" class="cta ghost hidden"></button><button id="boardBtn" class="cta ghost">Papan Skor</button><button id="setOpen" class="cta ghost">Pengaturan</button></div>
+    <div class="starts"><button id="startBtn" class="cta">Mulai Bermain <kbd>Enter</kbd></button><button id="contBtn" class="cta ghost hidden"></button><button id="boardBtn" class="cta quiet">Papan Skor</button><button id="setOpen" class="cta quiet">Pengaturan</button></div>
     <!-- after the first ending: endings found and a chapter select (filled in by the script) -->
     <div id="replayRow" class="replay hidden"><span id="foundCount"></span><button type="button" id="galBtn" class="hidden"></button><label for="babSel" id="babLbl">Mulai dari</label><select id="babSel"></select><small id="babNote" class="hidden"></small></div>
   </div>
@@ -1077,7 +1080,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
 
 <div class="overlay hidden" id="settings" role="dialog" aria-modal="true" aria-labelledby="stTitle">
   <div class="lb">
-    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="stTitle">Pengaturan</h2><p id="stNote"></p></div>
+    <div class="lb-head"><div><small>Republik Sendaru · Ruang Anggota</small><h2 id="stTitle">Pengaturan</h2><p id="stNote"></p></div>
       <button type="button" class="lb-x" id="stClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="st-body" id="stBody"></div>
     <div class="st-foot"><button type="button" id="stReset"></button><button type="button" id="stDone"></button></div>
@@ -1085,21 +1088,21 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
 </div>
 <div class="overlay hidden" id="histBox" role="dialog" aria-modal="true" aria-labelledby="hsTitle">
   <div class="lb">
-    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="hsTitle"></h2><p id="hsNote"></p></div>
+    <div class="lb-head"><div><small>Republik Sendaru · Notulen Sidang</small><h2 id="hsTitle"></h2><p id="hsNote"></p></div>
       <button type="button" class="lb-x" id="hsClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <ol class="hist" id="hsList" tabindex="0"></ol>
   </div>
 </div>
 <div class="overlay hidden" id="newsBox" role="dialog" aria-modal="true" aria-labelledby="nwTitle">
   <div class="lb">
-    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="nwTitle"></h2><p id="nwNote"></p></div>
+    <div class="lb-head"><div><small id="nwKicker">Republik Sendaru · Kabar Terbaru</small><h2 id="nwTitle"></h2><p id="nwNote"></p></div>
       <button type="button" class="lb-x" id="nwClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="ldg" id="nwBody" tabindex="0"></div>
   </div>
 </div>
 <div class="overlay hidden" id="ledgerBox" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
   <div class="lb">
-    <div class="lb-head"><div><small>Suara Terakhir</small><h2 id="ldTitle"></h2><p id="ldNote"></p></div>
+    <div class="lb-head"><div><small>Republik Sendaru · Berkas Bukti</small><h2 id="ldTitle"></h2><p id="ldNote"></p></div>
       <button type="button" class="lb-x" id="ldClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="ldg" id="ldBody" tabindex="0"></div>
   </div>
@@ -2175,7 +2178,8 @@ const NEWS = [
     ["Akhir bab kini menampilkan dua jawaban yang paling mengubah kepercayaan.", "Each chapter end now shows the two answers that moved trust the most."],
     ["Statistik mengetik menyebut kesalahan yang paling sering: huruf kapital, tanda baca, atau huruf tertentu.", "Typing stats name your most common mistake: capitals, punctuation or particular letters."],
     ["Di layar judul, daftar semua ending dan petunjuk untuk yang belum ketemu bisa dibuka kapan saja.", "On the title screen, the list of all endings, with hints for the missing ones, can be opened any time."],
-    ["Pengaturan Getar dan Kirim otomatis kini tetap tersimpan setelah halaman dibuka ulang.", "The Vibration and Send automatically settings now stay saved after the page reloads."]]},
+    ["Pengaturan Getar dan Kirim otomatis kini tetap tersimpan setelah halaman dibuka ulang.", "The Vibration and Send automatically settings now stay saved after the page reloads."],
+    ["Layar judul dan panel dirapikan: tagline lebih mudah dibaca, Mulai Bermain jadi satu-satunya tombol utama, dan setiap panel memakai kop Republik Sendaru.", "The title screen and panels are tidied up: the tagline is easier to read, Start Playing is the one main button, and every panel carries the Republic of Sendaru letterhead."]]},
   { ver:"v1.6", theme:["Lebih Mudah Dimainkan", "Easier to Play"], date:["7 Desember 2026", "7 December 2026"], items:[
     ["Klik atau ketuk sebuah jawaban untuk memilihnya, lalu ketik.", "Click or tap an answer to pick it, then type it."],
     ["Di mode Santai, huruf pertama boleh huruf kecil.", "In Relaxed mode, the first letter may be lowercase."],
@@ -2227,12 +2231,14 @@ function openNews(gal = false){
   nwBack = document.activeElement; nwGal = gal;
   if (gal){
     const found = endingsFound();
+    $("nwKicker").textContent = _t("Republik Sendaru · Arsip Ending", "Republic of Sendaru · Endings Archive");
     $("nwTitle").textContent = "Ending";
     $("nwNote").textContent = _t(`Ditemukan ${found.length} dari ${ENDING_ORDER.length}. Yang belum ketemu diberi petunjuk.`, `Found ${found.length} of ${ENDING_ORDER.length}. The ones still missing come with a hint.`);
     $("nwBody").setAttribute("aria-label", _t("Daftar ending", "List of endings"));
     $("nwBody").innerHTML = `<ul>${ENDING_ORDER.map(k => found.includes(k) ? `<li><b>${ENDINGS[k].title}</b>${_t("Sudah ditemukan.", "Found.")}</li>`
       : `<li><b>???</b>${_t(...ENDING_HINT[k])}</li>`).join("")}</ul>`;
   } else {
+    $("nwKicker").textContent = _t("Republik Sendaru · Kabar Terbaru", "Republic of Sendaru · Latest News");
     $("nwTitle").textContent = "What's new";
     $("nwNote").textContent = _t("Pembaruan terbaru Suara Terakhir.", "Recent updates to Suara Terakhir.");
     $("nwBody").setAttribute("aria-label", _t("Daftar pembaruan", "List of updates"));
@@ -3305,7 +3311,8 @@ if (LANG === "en"){
     ["#nameCard .seg label:nth-child(1) span", "Sir"], ["#nameCard .seg label:nth-child(2) span", "Ma'am"],
     ["#signLbl", "Signature"], ["#signClear", "Clear"], ["#signHint", "Draw with a mouse, trackpad, or finger"],
     ["#nameHelp", "Start every word of your name with a capital letter."], ["#nameBtn", "Continue <kbd>Enter</kbd>"],
-    ["#board .lb-head small", "Republic of Sendaru · House Notice"], ["#lbTitle", "Leaderboard"],
+    ["#board .lb-head small", "Republic of Sendaru · House Notice"], ["#settings .lb-head small", "Republic of Sendaru · Members' Room"],
+    ["#histBox .lb-head small", "Republic of Sendaru · Session Minutes"], ["#ledgerBox .lb-head small", "Republic of Sendaru · Case File"], ["#lbTitle", "Leaderboard"],
     ["#board .lb-head p", "Only members who finished every chapter. One row per name, their best result."],
     ["#lbClose", "Close leaderboard", "aria-label"], [".lb-tabs", "Ranking type", "aria-label"],
     ["#lbTabSkor", "Final Score"], ["#lbTabKpm", "Fastest"],
