@@ -2183,7 +2183,8 @@ const NEWS = [
     ["Tujuh pertanyaan baru yang diangkat dari berita politik sepanjang 2026: status bencana nasional, keracunan makan gratis, tagar #SendaruBangkrut, pengesahan undang-undang tengah malam, hakim yang dilantik kilat, ponsel warga yang disadap, dan RUU Perampasan Aset.", "Seven new questions drawn from 2026's political news: national disaster status, free school meal poisoning, the #SendaruIsBroke protests, a midnight vote on a law, judges sworn in overnight, citizens' phones being tapped, and the Asset Forfeiture Bill."],
     ["Janji baru yang bisa ditagih: mengembalikan mobil dinas dan mengajak semua pejabat ikut.", "A new promise that can come back to haunt you: returning your official car and getting every official to follow."],
     ["Prolog dibuka dengan kabar tunjangan rumah anggota dewan yang naik, dan Bab 7 kini punya tenggat 60 hari dari majelis.", "The Prologue opens with news of the lawmakers' housing allowance going up, and Chapter 7 now runs on the assembly's 60-day deadline."],
-    ["Berita berjalan di siniar Bab 2 memuat minimarket desa yang diminta tutup demi koperasi.", "The news ticker in Chapter 2's podcast now reports village minimarkets told to close for cooperative stores."]]},
+    ["Berita berjalan di siniar Bab 2 memuat minimarket desa yang diminta tutup demi koperasi.", "The news ticker in Chapter 2's podcast now reports village minimarkets told to close for cooperative stores."],
+    ["Kolom komentar kini tersusun seperti utas: komentar terbaru di atas, dan balasanmu muncul tepat di bawah komentar yang kamu jawab.", "The comment section now reads like a thread: the newest comment sits on top, and your reply appears right under the comment you answered."]]},
   { ver:"v1.7", theme:["Pilihan dan Petunjuk", "Choices and Hints"], date:["11 Desember 2026", "11 December 2026"], items:[
     ["Pengaturan baru: Pilih tanpa mengetik. Ketuk atau klik jawaban untuk langsung mengirimnya. Permainan yang memakai ini tidak masuk papan skor.", "New setting: Choose without typing. Tap or click an answer to send it right away. A game that uses it does not go on the leaderboard."],
     ["Akhir bab kini menampilkan dua jawaban yang paling mengubah kepercayaan.", "Each chapter end now shows the two answers that moved trust the most."],
@@ -2901,9 +2902,13 @@ function addPost(who, text, kind = "", quiet = false){
   const d = document.createElement("div"); d.className = "post " + kind;
   d.innerHTML = `<b></b><span></span>`;
   d.firstChild.textContent = kind === "me" ? S.first : who; d.lastChild.textContent = text;
-  f.prepend(d);
+  // newest comment on top; the player's reply goes right under the comment it answers, so each pair reads as a thread
+  if (kind === "me" && feedQ && feedQ.parentNode === f) feedQ.after(d);
+  else f.prepend(d);
+  if (kind !== "me" && !quiet) feedQ = d;
   while (f.children.length > 7) f.lastChild.remove();
 }
+let feedQ = null; // the last comment the player may be answering
 let noiseId = null;
 // a stream of hostile posts in the background (Bab 3)
 function feedNoise(pool, on){
