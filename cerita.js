@@ -14,7 +14,8 @@ const EVIDENCE = {
   impor:      { tag:"Izin impor",      text:"Data izin impor milik adik kandung Pak Darsono." },
   satelit:    { tag:"Citra satelit",   text:"Citra satelit titik api di lahan konsesi sawit." },
   video:      { tag:"Rekaman asli",    text:"Rekaman asli yang membuktikan video fitnah itu palsu." },
-  sertifikat: { tag:"Sertifikat laut", text:"Sebanyak 263 sertifikat tanah di atas laut." }
+  sertifikat: { tag:"Sertifikat laut", text:"Sebanyak 263 sertifikat tanah di atas laut." },
+  sadapan:    { tag:"Rekaman sadapan", text:"Rekaman perintah menyadap telepon anggota dewan, dikirim perwira yang membelot." }
 };
 
 // Janji yang belum bisa ditepati. Rakyat menagihnya di Bab 6.
@@ -270,6 +271,7 @@ async function bab3(){
   await say("Nadia · Pesan Pribadi", "Saya sedang memeriksa video itu. Ada yang aneh dengan bayangannya. Jangan bicara sembarangan dulu.", null, {vo:"b5_nadia1", folder:"nadia"});
   await runForum(data.slice(2, 3), K);
   await say("Nadia · Pesan Pribadi", "Sudah saya pastikan. Video itu hasil sunting: bayanganmu jatuh ke kiri, tetapi bayangan mobil di sebelahmu jatuh ke kanan. Rekaman aslinya sudah saya dapatkan.", null, {vo:"b5_nadia2", folder:"nadia"});
+  await say("Nadia · Pesan Pribadi", "Satu hal lagi. Video itu muncul beberapa jam setelah kamu menerima citra satelit dari Bu Laras. Ada yang tahu terlalu cepat.", null, {vo:"b5_nadia3", folder:"nadia"});
   S.ev.add("video");
   feedNoise(null, false);
   addPost("@nadia.prameswari", "Rekaman asli dari parkiran itu. Tidak ada amplop. Silakan bandingkan sendiri.");
@@ -680,6 +682,20 @@ function bab7Data(){
       ]}
   ];
 }
+// Bab 5: Pak Darsono mengutip telepon pribadi pemain, tanda bahwa pemain disadap
+function bab7Sadap(){
+  return { who:"Pak Darsono", node:"darsonoS", folder:"darsono", q:"Mengapa diam, Anak muda? Bukankah itu kata-kata Saudara sendiri?", vo:"b7_sadap",
+    opts:[
+      {t:"Bagaimana Bapak tahu isi telepon pribadi saya? Telepon saya disadap.", vo:"b7_sadap_a", d:+8, e:+12, flag:"sadap_buka", r:"Ruang sidang gaduh. Pak Darsono sadar ia baru saja membuka kartunya sendiri."},
+      {t:"Saya tidak ingat pernah berkata begitu.", vo:"b7_sadap_b", d:-6, safe:true, r:"Pak Darsono tersenyum. Ia tahu kamu ingat, dan sekarang kamu tahu ia mendengar."},
+      {t:"Bapak pasti menyadap semua orang di gedung ini!", vo:"b7_sadap_c", d:+1, e:+10, r:"Tanpa bukti, tuduhan itu terdengar seperti kepanikan. Kursi koalisi menertawakanmu."}
+    ],
+    sulit:[
+      {t:"Kemarin koalisi bilang penyadapan harus seizin Dewan Pengawas. Siapa yang memberi izin menyadap telepon saya?", vo:"b7_sadap_sa", d:+10, e:+12, flag:"sadap_buka", r:"Ruang sidang gaduh. Hendra, yang duduk di balkon, buru-buru keluar ruangan."},
+      {t:"Saya tidak akan menanggapi kutipan yang tidak jelas asalnya.", vo:"b7_sadap_sb", d:-4, safe:true, r:"Pak Darsono tersenyum. Ia tahu kamu ingat, dan sekarang kamu tahu ia mendengar."},
+      {t:"Kalimat itu hanya saya ucapkan lewat telepon. Ketua, mohon dicatat bagaimana beliau tahu.", vo:"b7_sadap_sc", d:+8, e:+10, flag:"sadap_buka", r:"Ketua ragu sejenak, lalu menyuruh notulis mencatatnya. Pak Darsono berhenti tersenyum."}
+    ]};
+}
 function bab7Pers(){
   return { q:"Mosi pemakzulan baru saja diajukan. Apa jawaban {P}?", vo:"b7_q5", who:"Nadia · Wartawan", node:"nadiaS", folder:"nadia",
     opts:[
@@ -717,7 +733,11 @@ async function bab5(){
     ["politik_bersih", "Pak Darsono", "Politik bersih dalam lima tahun. Tiga puluh tahun saya di gedung ini, kalimat itu sudah sering saya dengar."],
     ["beras_murah", "Pak Darsono", "Beras lebih murah daripada lima ribu. Ternyata Saudara dan Bram sama saja."]
   ]);
-  await runForum(data.slice(1), F);
+  await runForum(data.slice(1, 2), F);
+  await say("Pak Darsono", "Saudara bicara soal bukti. Bukankah Saudara sendiri yang berkata di telepon, 'Bu Laras, kirim semua datanya malam ini, sebelum mereka sadar'?", $("darsonoS"), {vo:"b7_darsono_sadap", folder:"darsono"});
+  await say("Narator", "Ruang sidang hening. Kalimat itu kamu ucapkan dua minggu lalu, lewat telepon, hanya kepada Bu Laras.", null, {vo:"b7_n_sadap"});
+  await runForum([bab7Sadap()], F);
+  await runForum(data.slice(2), F);
   // how many members dare to stand with the player
   S.allies = Math.max(0, Math.min(48, 2 + S.ev.size * 5 + Math.floor(S.trust / 10) - S.promises.length * 2));
   standUp(S.allies);
@@ -821,6 +841,9 @@ function darsonoTawar(){
       {t:"Tawaran Bapak saya tolak di depan seluruh Sendaru.", vo:"b8_dt_sa", d:+10, e:+10, r:"Jutaan orang mendengar penolakanmu secara langsung."},
       {t:"Saya butuh waktu untuk memikirkannya, Pak.", vo:"b8_dt_sb", d:-10, r:"Jutaan penonton mendengar keraguanmu."},
       {t:"Baik, Pak, saya tutup siarannya sekarang.", vo:"b8_dt_sc", d:0, sold:true, r:"Nadia menatapmu tidak percaya. Lampu studio padam."}
+    ],
+    extra:[
+      {need:"sadapan", t:"Tawaran Bapak saya tolak. Rekaman perintah sadapan dari kantor Bapak sudah di tangan Nadia.", vo:"b8_dt_x", d:+14, e:+10, r:"Telepon terputus. Nadia mengangkat rekaman itu ke depan kamera."}
     ]};
 }
 function darsonoAncam(){
@@ -834,6 +857,9 @@ function darsonoAncam(){
       {t:"Bapak benar, suara yang keras cepat hilang. Suara orang banyak tidak.", vo:"b8_da_sa", d:+10, e:+10, r:"Telepon terputus. Di luar studio, sorakan terdengar sampai ke dalam."},
       {t:"Silakan tangkap saya, Pak. Bukti-bukti itu tidak ikut tertangkap.", vo:"b8_da_sb", d:+8, e:+10, r:"Telepon terputus tanpa jawaban."},
       {t:"Saya hanya ingin semua ini berakhir dengan damai.", vo:"b8_da_sc", d:-4, safe:true, r:"Kalimat yang lembut, tetapi terdengar seperti menyerah."}
+    ],
+    extra:[
+      {need:"sadapan", t:"Rekaman perintah sadapan dari kantor Bapak sedang diputar di siaran ini, Pak.", vo:"b8_da_x", d:+14, e:+10, r:"Telepon terputus. Di layar, suara orang kantor Pak Darsono terdengar jelas memberi perintah."}
     ]};
 }
 const B8_PENUTUP = { who:"Nadia · Wartawan", node:"nadiaSi", folder:"nadia", prompt:"Kalimat terakhirmu", q:"Satu menit lagi. Ucapkan kalimat terakhirmu.", vo:"b8_nadia_akhir",
@@ -868,6 +894,12 @@ async function bab6(){
   if (S.promises.length) await runForum(S.promises.slice(0, 3).map(tagihItem), F);
   else await runForum([B8_TERIMA_KASIH], F);
   // the call nobody expected
+  // a defecting officer sends proof of the illegal wiretap (Bab 5 twist)
+  await say("Narator", "Sebuah surel masuk ke kotak redaksi Nadia. Pengirimnya mengaku perwira di unit siber kepolisian.", null, {vo:"b8_n_perwira"});
+  await say("Perwira Tanpa Nama", S.flags.sadap_buka
+    ? "Setelah {P} membongkarnya di sidang, saya tidak bisa diam lagi. Saya ikut memasang sadapan di telepon {P}, atas perintah kantor Pak Darsono. Rekaman perintahnya saya lampirkan."
+    : "Saya ikut memasang sadapan di telepon {P}, atas perintah kantor Pak Darsono. Rekaman perintahnya saya lampirkan. Setelah ini, mungkin saya yang hilang.", null, {vo:S.flags.sadap_buka ? "b8_perwira_a" : "b8_perwira_b", folder:"warga"});
+  S.ev.add("sadapan");
   await say("Narator", "Telepon studio berdering sekali lagi. Nomor yang muncul di layar membuat Nadia pucat.", null, {vo:"b8_n3"});
   if (S.safe >= SAFE_OFFER){
     await say("Pak Darsono", "Nak, kamu ternyata orang yang bisa diajak bicara. Kursi wakil menteri masih kosong. Tutup siaran ini, dan semua tuduhan akan hilang.", null, {vo:"b8_darsono_tawar", folder:"darsono"});

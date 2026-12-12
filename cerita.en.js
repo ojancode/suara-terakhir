@@ -16,7 +16,8 @@ const EVIDENCE = {
   impor:      { tag:"Import permit",   text:"Import permit records owned by Mr. Darsono's younger brother." },
   satelit:    { tag:"Satellite image", text:"Satellite images of fire hotspots inside a palm oil concession." },
   video:      { tag:"Original footage", text:"Original footage proving the smear video was fake." },
-  sertifikat: { tag:"Sea certificates", text:"263 land certificates issued for plots in the sea." }
+  sertifikat: { tag:"Sea certificates", text:"263 land certificates issued for plots in the sea." },
+  sadapan:    { tag:"Wiretap recording", text:"A recorded order to tap a lawmaker's phone, sent by a defecting officer." }
 };
 
 // Promises not yet kept. The people collect on them in Chapter 6.
@@ -272,6 +273,7 @@ async function bab3(){
   await say("Nadia · Private Message", "I'm checking that video. Something's off with the shadows. Don't say anything careless yet.", null, {vo:"b5_nadia1", folder:"nadia"});
   await runForum(data.slice(2, 3), K);
   await say("Nadia · Private Message", "Confirmed. The video was edited: your shadow falls to the left, but the shadow of the car next to you falls to the right. I've got the original footage.", null, {vo:"b5_nadia2", folder:"nadia"});
+  await say("Nadia · Private Message", "One more thing. That video appeared a few hours after you received the satellite images from Ms. Laras. Someone knew too fast.", null, {vo:"b5_nadia3", folder:"nadia"});
   S.ev.add("video");
   feedNoise(null, false);
   addPost("@nadia.prameswari", "The original footage from that parking lot. No envelope. Compare them yourself.");
@@ -682,6 +684,20 @@ function bab7Data(){
       ]}
   ];
 }
+// Bab 5: Pak Darsono mengutip telepon pribadi pemain, tanda bahwa pemain disadap
+function bab7Sadap(){
+  return { who:"Mr. Darsono", node:"darsonoS", folder:"darsono", q:"Why so quiet, young one? Aren't those your own words?", vo:"b7_sadap",
+    opts:[
+      {t:"How do you know what I said on a private call? My phone has been tapped.", vo:"b7_sadap_a", d:+8, e:+12, flag:"sadap_buka", r:"The chamber erupts. Mr. Darsono realizes he has just shown his own hand."},
+      {t:"I don't remember ever saying that.", vo:"b7_sadap_b", d:-6, safe:true, r:"Mr. Darsono smiles. He knows you remember, and now you know he was listening."},
+      {t:"You must be tapping everyone in this building!", vo:"b7_sadap_c", d:+1, e:+10, r:"Without proof, the accusation sounds like panic. The coalition benches laugh at you."}
+    ],
+    sulit:[
+      {t:"Yesterday the coalition said tapping needs the Supervisory Board's permission. Who allowed anyone to tap my phone?", vo:"b7_sadap_sa", d:+10, e:+12, flag:"sadap_buka", r:"The chamber erupts. Hendra, up in the gallery, hurries out of the room."},
+      {t:"I will not respond to a quote of unknown origin.", vo:"b7_sadap_sb", d:-4, safe:true, r:"Mr. Darsono smiles. He knows you remember, and now you know he was listening."},
+      {t:"I only said that on a phone call. Chair, please record how he knows it.", vo:"b7_sadap_sc", d:+8, e:+10, flag:"sadap_buka", r:"The chair hesitates, then tells the clerk to note it. Mr. Darsono stops smiling."}
+    ]};
+}
 function bab7Pers(){
   return { q:"An impeachment motion was just filed. What's your answer?", vo:"b7_q5", who:"Nadia · Reporter", node:"nadiaS", folder:"nadia",
     opts:[
@@ -719,7 +735,11 @@ async function bab5(){
     ["politik_bersih", "Mr. Darsono", "Clean politics in five years. I've been in this building thirty years, and I've heard that line many times."],
     ["beras_murah", "Mr. Darsono", "Rice cheaper than five thousand. So you and Bram are the same after all."]
   ]);
-  await runForum(data.slice(1), F);
+  await runForum(data.slice(1, 2), F);
+  await say("Mr. Darsono", "You talk about evidence. Weren't you the one who said on the phone, 'Ms. Laras, send all the data tonight, before they notice'?", $("darsonoS"), {vo:"b7_darsono_sadap", folder:"darsono"});
+  await say("Narrator", "The chamber goes silent. You said those words two weeks ago, on a phone call, to Ms. Laras alone.", null, {vo:"b7_n_sadap"});
+  await runForum([bab7Sadap()], F);
+  await runForum(data.slice(2), F);
   // how many members dare to stand with the player
   S.allies = Math.max(0, Math.min(48, 2 + S.ev.size * 5 + Math.floor(S.trust / 10) - S.promises.length * 2));
   standUp(S.allies);
@@ -823,6 +843,9 @@ function darsonoTawar(){
       {t:"I'm turning down your offer, sir, in front of all of Sendaru.", vo:"b8_dt_sa", d:+10, e:+10, r:"Millions of people hear you turn him down live."},
       {t:"I need some time to think about it, sir.", vo:"b8_dt_sb", d:-10, r:"Millions of viewers hear you hesitate."},
       {t:"All right, sir. I'm ending the broadcast now.", vo:"b8_dt_sc", d:0, sold:true, r:"Nadia stares at you in disbelief. The studio lights go dark."}
+    ],
+    extra:[
+      {need:"sadapan", t:"I refuse your offer. The recorded wiretap order from your office is already with Nadia.", vo:"b8_dt_x", d:+14, e:+10, r:"The line goes dead. Nadia holds the recording up to the camera."}
     ]};
 }
 function darsonoAncam(){
@@ -836,6 +859,9 @@ function darsonoAncam(){
       {t:"You were right, sir. Loud voices disappear fast. The voice of the many doesn't.", vo:"b8_da_sa", d:+10, e:+10, r:"The line goes dead. Outside the studio, the cheering carries all the way inside."},
       {t:"Go ahead and arrest me, sir. The evidence won't be arrested with me.", vo:"b8_da_sb", d:+8, e:+10, r:"The line goes dead without an answer."},
       {t:"I just want all of this to end peacefully.", vo:"b8_da_sc", d:-4, safe:true, r:"A gentle line, but it sounds like giving up."}
+    ],
+    extra:[
+      {need:"sadapan", t:"The recorded wiretap order from your office is playing on this broadcast right now, sir.", vo:"b8_da_x", d:+14, e:+10, r:"The line goes dead. On screen, a voice from Mr. Darsono's office can be heard giving the order."}
     ]};
 }
 const B8_PENUTUP = { who:"Nadia · Reporter", node:"nadiaSi", folder:"nadia", prompt:"Your last words", q:"One minute left. Say your last words.", vo:"b8_nadia_akhir",
@@ -870,6 +896,12 @@ async function bab6(){
   if (S.promises.length) await runForum(S.promises.slice(0, 3).map(tagihItem), F);
   else await runForum([B8_TERIMA_KASIH], F);
   // the call nobody expected
+  // a defecting officer sends proof of the illegal wiretap (Chapter 5 twist)
+  await say("Narrator", "An email lands in Nadia's newsroom inbox. The sender says he is an officer in the police cyber unit.", null, {vo:"b8_n_perwira"});
+  await say("Unnamed Officer", S.flags.sadap_buka
+    ? "After you exposed it in the chamber, I can't stay quiet anymore. I helped tap your phone, on orders from Mr. Darsono's office. The recording of that order is attached."
+    : "I helped tap your phone, on orders from Mr. Darsono's office. The recording of that order is attached. After this, I may be the one who disappears.", null, {vo:S.flags.sadap_buka ? "b8_perwira_a" : "b8_perwira_b", folder:"warga"});
+  S.ev.add("sadapan");
   await say("Narrator", "The studio phone rings one more time. The number on the screen makes Nadia go pale.", null, {vo:"b8_n3"});
   if (S.safe >= SAFE_OFFER){
     await say("Mr. Darsono", "Well, kid, turns out you're someone I can talk to. The deputy minister's seat is still empty. End this broadcast, and every charge goes away.", null, {vo:"b8_darsono_tawar", folder:"darsono"});
