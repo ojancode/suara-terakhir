@@ -30,7 +30,8 @@ const PROMISES = {
   politik_bersih:   "clean up politics within five years",
   bukti_pendengung: "prove who paid the buzzers",
   mundur:           "resign from the house if the revision passed",
-  rev_gagal:        "stop the revision of the law"
+  rev_gagal:        "stop the revision of the law",
+  mobil_dinas:      "return your official car and get every official to follow"
 };
 // A caller's line collecting on each promise (Chapter 6). VO: b8_tagih_<id>_l / _p
 const TAGIH = {
@@ -43,7 +44,8 @@ const TAGIH = {
   politik_bersih:   "You promised to clean up politics within five years. Tonight, you're the one about to be arrested.",
   bukti_pendengung: "You promised to prove who paid the buzzers. Where is the proof?",
   mundur:           "You promised to resign if that revision passed. It passed last week, and you're still in the house.",
-  rev_gagal:        "You promised that revision would never pass. Last week, it passed."
+  rev_gagal:        "You promised that revision would never pass. Last week, it passed.",
+  mobil_dinas:      "You promised every official would return their official car. The only car returned was yours."
 };
 const SAFE_OFFER = 7; // this many safe answers make Mr. Darsono offer a seat (hidden ending)
 
@@ -63,6 +65,7 @@ async function prolog(){
     after: brief("How to Play", "", "Type your speech exactly. There's no time limit.", ["Capital letters must match", "Punctuation must match"], false) });
   // skipping the tutorial also skips speed calibration: assume ~36 words per minute (same as the name-card checkbox)
   if (pick === "alt"){ S.cps = 3; return; }
+  berita(["Lawmakers' housing allowance rises to Rp50 million a month", "Last year's flood victims still live in temporary shelters", "Students protest the lawmakers' allowance hike"]);
   await say("Master of Ceremonies", "Would the youngest member of the house please step up to the podium to take the oath of office.", null, {vo:"mc_panggil"});
   flashes(3);
   await wait(400);
@@ -75,6 +78,8 @@ async function prolog(){
   applause(3.5); flashes(5);
   await wait(2000);
   await say("Another Official", "(chuckles) Honest politics? How cute.", null, {vo:"tertawa", folder:"pejabat"});
+  await wait(800);
+  await say("Another Official", "Relax. Our housing allowance goes up this month, fifty million a month. Welcome to the building.", null, {vo:"pejabat_tunjangan", folder:"pejabat"});
   await wait(1400);
   await say("Mr. Darsono", "In here, the loudest voice is usually the first to disappear. Just a friendly reminder, kid. Politics isn't about right or wrong. It's about who survives.", null, {vo:"prolog", folder:"darsono"});
   await wait(1800);
@@ -132,6 +137,17 @@ function bab1Data(){
         {t:"It looks like illegal logging. We will look into it.", vo:"b1_q4_sb", d:+4, r:"Reasonable, but without proof, that line is easy to deny."},
         {t:"I know who owns them. Tomorrow I'll name them.", vo:"b1_q4_sc", d:+2, promise:"nama_kayu", r:"Other reporters swarm in. If there's no name tomorrow, you'll be called a liar."}
       ]},
+    { q:"The governor wants this flood declared a national disaster, but the central government refuses and calls it a regional one. Where do you stand?", vo:"b1_q4b",
+      opts:[
+        {t:"That status decides how much aid comes. I will push the house to declare it this week.", vo:"b1_q4b_a", d:+10, r:"Nadia scribbles fast. Behind her, residents start chanting one word: national."},
+        {t:"The status does not matter. What matters is that we work.", vo:"b1_q4b_b", d:-6, safe:true, r:"It sounds humble, but without that status no central aid will come."},
+        {t:"The center refuses because the money went to vanity projects.", vo:"b1_q4b_c", d:+3, e:+8, r:"Residents cheer. In the capital, that sentence is noted in red ink."}
+      ],
+      sulit:[
+        {t:"Without national disaster status, no central aid comes. I will push the house this week.", vo:"b1_q4b_sa", d:+10, r:"Nadia scribbles fast. Behind her, residents start chanting one word: national."},
+        {t:"The status is for the central government to decide wisely.", vo:"b1_q4b_sb", d:-6, safe:true, r:"It sounds humble, but without that status no central aid will come."},
+        {t:"If this is not a national disaster, I would like to know what one looks like.", vo:"b1_q4b_sc", d:+6, e:+4, r:"The line is clipped and shared thousands of times overnight."}
+      ]},
     { q:"What's your message for the people who lost their homes tonight?", vo:"b1_q5",
       opts:[
         {t:"I won't stop until all of you have a home again.", vo:"b1_q5_a", d:+12, r:"A moment of silence. Then someone starts to clap."},
@@ -184,10 +200,10 @@ async function bab2(){
   const F = {...FORUMS.sosmed, who:"Netizens", folder:"warga", hero:"heroPk", prompt:"Reply to this comment",
     timeout:{line:"The comment sinks without an answer. Your silence is taken as your answer.", d:-6}};
   const data = bab2Data();
-  await runForum(data.slice(0, 2), F);
+  await runForum(data.slice(0, 3), F);
   await say("Narrator", "A message arrives from an unknown number. The sender says her name is Laras, an employee at the Ministry of Social Affairs.", null, {vo:"b2_n2"});
   await say("Ms. Laras", "I can't talk long. I'm sending you one document. Read it carefully, then mark the part that matters most.", null, {vo:"b2_laras1", folder:"laras"});
-  await runForum(data.slice(2), F);
+  await runForum(data.slice(3), F);
   await say("Narrator", "Three days later, the Minister of Social Affairs is dismissed. Part of the aid is released, but not a single member of the Round Table is touched.", null, {vo:"b2_n3"});
   await say("Ms. Laras", "One more thing. This year's rice import permit is held by a single company. Its commissioner is Haryo Darsono, Mr. Darsono's own brother.", null, {vo:"b2_laras2", folder:"laras"});
   S.ev.add("impor");
@@ -198,7 +214,7 @@ async function bab2(){
     {tag:"p", cls:"story", text:"Cooking oil disappears from the markets. A popular podcast, Honest Talk, invites you to speak."}],
     after: brief("New Forum", "Honest Talk Podcast", "The conversation is long and relaxed. You have more time, but precision matters more: a messy sentence sounds unconvincing.",
       ["Precision matters more than speed", "Be careful with promises"]) });
-  berita(["Sole rice import permit held by PT Bundar Pangan Sejahtera, commissioner Haryo Darsono", "Rice prices up three times in a month", "Cooking oil vanishes from Sendaru's markets"]);
+  berita(["Sole rice import permit held by PT Bundar Pangan Sejahtera, commissioner Haryo Darsono", "Rice prices up three times in a month", "Cooking oil vanishes from Sendaru's markets", "Minimarkets in 40 villages told to close to make way for village cooperative stores"]);
   await say("Dimas · Honest Talk", "Welcome to Honest Talk. Today our guest is the representative whose video is going viral. Just relax. In here, we speak honestly.", $("dimas"), {vo:"b3_dimas0", folder:"dimas"});
   const P = {...FORUMS.siniar, who:"Dimas · Honest Talk", node:"dimas", folder:"dimas", hero:"heroPod", prompt:"Answer Dimas's question",
     timeout:{line:"The silence goes on too long. Dimas laughs awkwardly and changes the subject.", d:-6}};
@@ -294,6 +310,17 @@ function bab2Data(){
         {t:"Maybe the national and local data just don't match yet.", vo:"b2_q2_sb", d:-2, safe:true, r:"It sounds reasonable, but also like making excuses for the ministry."},
         {t:"If the number is right, show us the list of recipients today.", vo:"b2_q2_sc", d:+6, e:+12, r:"A sharp challenge. The ministry doesn't answer, but they heard it."}
       ]},
+    { who:"@dafas_dad", q:"My son and twenty of his friends got food poisoning from the free school meals. They said the program was strictly supervised. Who is responsible?", vo:"b2_q2b",
+      opts:[
+        {t:"The kitchen must be audited, and the results shown to every parent.", vo:"b2_q2b_a", d:+10, e:+4, r:"Hundreds of parents share your reply. Some post photos of their children's meal trays."},
+        {t:"The program is good. This may just be bad luck.", vo:"b2_q2b_b", d:-8, safe:true, r:"\"Bad luck?\" The reply comes with photos of children lying in a clinic."},
+        {t:"Just stop the program and spend the money elsewhere!", vo:"b2_q2b_c", d:-2, r:"Parents whose children rely on the free lunch turn on you too."}
+      ],
+      sulit:[
+        {t:"Every supplier kitchen must be audited, and the results shown to parents.", vo:"b2_q2b_sa", d:+10, e:+4, r:"Hundreds of parents share your reply. Some post photos of their children's meal trays."},
+        {t:"Let us wait for the official inspection before blaming anyone.", vo:"b2_q2b_sb", d:-6, safe:true, r:"The first reply under it: we have been waiting since our kids were admitted."},
+        {t:"Free meals must not become kitchen contracts handed out to cronies.", vo:"b2_q2b_sc", d:+4, e:+8, r:"Thousands like the accusation. A few kitchen owners suddenly lock their accounts."}
+      ]},
     { who:"Document from Ms. Laras", q:"Social Aid Distribution Report, Muara Hilir District. Which part matters most?", silent:true, noTimer:true, feed:false, node:null,
       prompt:"Mark the most important part of the document", hint:"Type the line you think matters most, then press Enter.",
       opts:[
@@ -335,6 +362,17 @@ function bab3Data(){
         {t:"Show us the math. A subsidy that big means somebody has to pay for it.", vo:"b3_q3_sa", d:+10, r:"An economist shares your clip and writes: finally, someone asked."},
         {t:"If he can do it, great. As long as the numbers add up, I support it.", vo:"b3_q3_sb", d:+2, safe:true, r:"A polite stance. But Bram uses it as an endorsement of his promise."},
         {t:"Even four thousand is possible, if we wipe out the import mafia.", vo:"b3_q3_sc", d:+3, e:+8, promise:"beras_murah", r:"Listeners cheer. You just joined the promise war."}
+      ]},
+    { q:"Students are marching under the hashtag #SendaruIsBroke. School budgets are cut, yet new official cars keep being bought. Whose side are you on?", vo:"b3_q3b",
+      opts:[
+        {t:"Theirs. Cut officials' perks first, then ask people to tighten their belts.", vo:"b3_q3b_a", d:+10, e:+6, r:"Dimas slaps the table, laughing. \"Everyone is going to clip that.\""},
+        {t:"Efficiency is necessary, and we all have to save.", vo:"b3_q3b_b", d:-6, safe:true, r:"The live chat asks one question: who is we?"},
+        {t:"I will return my official car tomorrow, and every official must do the same!", vo:"b3_q3b_c", d:+3, promise:"mobil_dinas", r:"The listeners cheer. But you just made a promise on behalf of other people."}
+      ],
+      sulit:[
+        {t:"If we must save, start with officials' perks, not with school budgets.", vo:"b3_q3b_sa", d:+10, e:+6, r:"Dimas slaps the table, laughing. \"Everyone is going to clip that.\""},
+        {t:"I hear the students, but efficiency still has to go ahead.", vo:"b3_q3b_sb", d:-4, safe:true, r:"It sounds balanced, but the students hear a polite no."},
+        {t:"Tomorrow I return my official car, and I will get every official to follow.", vo:"b3_q3b_sc", d:+3, promise:"mobil_dinas", r:"The listeners cheer. But you just made a promise on behalf of other people."}
       ]},
     { q:"One last thing. A lot of young people say politics is dirty and pointless. What would you like to tell them?", vo:"b3_q4",
       opts:[
@@ -510,6 +548,17 @@ function bab6Data(){
         {need:"satelit", t:"Look at this satellite image. It shows who's been burning our forests.", vo:"b6_q4_x1", d:+12, e:+6, r:"The satellite image goes up on the screen. Hendra asks for a commercial break."},
         {need:"kayu", t:"The numbers on the flood logs match that palm oil company's logging permit.", vo:"b6_q4_x2", d:+12, e:+6, r:"The photo of the numbered logs fills the screen. Hendra asks for a commercial break."}
       ]},
+    { q:"Word is that this revision will be passed in a midnight session, with no text the public can read. What will you do?", vo:"b6_q4b",
+      opts:[
+        {t:"I will upload the draft tonight, so people can read it themselves.", vo:"b6_q4b_a", d:+10, e:+8, r:"Rina holds back a smile. Hendra starts typing on his phone."},
+        {t:"That is the leadership's schedule. I will go along with it.", vo:"b6_q4b_b", d:-6, safe:true, r:"Hendra nods, satisfied. The studio audience does not."},
+        {t:"I will sleep in the chamber, so the session cannot happen in secret.", vo:"b6_q4b_c", d:+4, e:+4, r:"The audience laughs and applauds. Hendra calls it a stunt."}
+      ],
+      sulit:[
+        {t:"Tonight I upload the draft, so people can read it before the gavel falls.", vo:"b6_q4b_sa", d:+10, e:+8, r:"Rina holds back a smile. Hendra starts typing on his phone."},
+        {t:"The session schedule is the leadership's call, and I respect it.", vo:"b6_q4b_sb", d:-6, safe:true, r:"Hendra nods, satisfied. The studio audience does not."},
+        {t:"A law that is afraid to be read surely hides something shameful.", vo:"b6_q4b_sc", d:+6, e:+6, r:"That line is the headline on every news site before the debate ends."}
+      ]},
     { q:"Closing statement, one sentence only.", vo:"b6_q5",
       opts:[
         {t:"The Anti-Corruption Agency belongs to the people. The people have the right to protect it.", vo:"b6_q5_a", d:+10, r:"The studio lights dim. That line closes tonight's debate."},
@@ -604,6 +653,17 @@ function bab7Data(){
       ],
       extra:[
         {need:"impor", t:"The commissioner of the sole import permit holder is Haryo Darsono. Your own younger brother.", vo:"b7_q3_x", d:+14, e:+10, r:"Mr. Darsono's smile disappears. For the first time, he has no answer."}
+      ]},
+    { q:"The leadership announces that the Honor Court that will examine you was sworn in only this morning. One of its judges is a former member of the coalition. Do you object?", vo:"b7_q3b",
+      opts:[
+        {t:"I object. A judge who sat with the coalition yesterday cannot judge me today.", vo:"b7_q3b_a", d:+8, e:+6, r:"The chair bangs the gavel, but your objection is already in the record."},
+        {t:"I trust every judge who was sworn in.", vo:"b7_q3b_b", d:-6, safe:true, r:"The coalition benches nod, pleased. You just accepted a referee from the other team."},
+        {t:"A swearing-in that fast already tells us who is afraid of this session.", vo:"b7_q3b_c", d:+3, e:+10, r:"The chamber erupts. A few members hide their laughter."}
+      ],
+      sulit:[
+        {t:"I object. A former coalition member cannot sit in judgment over me.", vo:"b7_q3b_sa", d:+8, e:+6, r:"The chair bangs the gavel, but your objection is already in the record."},
+        {t:"I do not object. Whoever the judges are, I respect them.", vo:"b7_q3b_sb", d:-6, safe:true, r:"The coalition benches nod, pleased. You just accepted a referee from the other team."},
+        {t:"Judges sworn in overnight should be examined overnight too.", vo:"b7_q3b_sc", d:+3, e:+10, r:"The chamber erupts. A few members hide their laughter."}
       ]},
     { q:"Your time is almost up. What are you asking of this session?", vo:"b7_q4",
       opts:[
@@ -700,6 +760,17 @@ function bab8Sosmed(){
         {t:"Look out for each other and stay peaceful. If anyone provokes you, ignore them.", vo:"b8_q1_sa", d:+10, r:"The message is read out over a loudspeaker in front of the house."},
         {t:"You have every right to speak up. Just stay safe, and head home before it gets late.", vo:"b8_q1_sb", d:+4, r:"A caring message. Some students go home, others stay."},
         {t:"Hold your ground there until our demands are met.", vo:"b8_q1_sc", d:+2, e:+8, r:"They hold their ground. The night gets longer, and the police keep coming."}
+      ]},
+    { who:"@coastal.resident", q:"My friend only commented on this broadcast, then her phone was hacked and all her messages leaked. Are we being tapped too?", vo:"b8_q2b",
+      opts:[
+        {t:"Maybe. So keep the evidence, and do not speak up alone.", vo:"b8_q2b_a", d:+8, r:"The message is shared as a guide. Thousands start speaking up together."},
+        {t:"Do not worry, nobody is tapping you.", vo:"b8_q2b_b", d:-6, safe:true, r:"An hour later, another tapped recording leaks. Your reply becomes a joke."},
+        {t:"Switch off your phones and take to the streets tonight!", vo:"b8_q2b_c", d:-2, e:+8, r:"The call is clipped and labeled an incitement to riot."}
+      ],
+      sulit:[
+        {t:"Maybe. Keep every piece of evidence, and speak up together, never alone.", vo:"b8_q2b_sa", d:+8, r:"The message is shared as a guide. Thousands start speaking up together."},
+        {t:"I cannot promise anything, but I am sure you are safe.", vo:"b8_q2b_sb", d:-4, safe:true, r:"An hour later, another tapped recording leaks. Your reply becomes a joke."},
+        {t:"If they tap everyone, it means they are afraid of everyone.", vo:"b8_q2b_sc", d:+6, e:+4, r:"That line becomes a hashtag within ten minutes."}
       ]},
     { who:"@no_name_account", hot:true, q:"This broadcast is staged! They just want to look like a hero before getting arrested.", vo:"b8_q2",
       opts:[
@@ -856,6 +927,17 @@ function bab9Data(){
         {t:"That allowance is a good idea. I'll raise the amount if I'm elected.", vo:"b9_q3_sb", d:-6, flag:"lunak_janji", r:"Bram grins. You just joined his auction."},
         {t:"I won't promise anything today, so there's nothing to collect on later.", vo:"b9_q3_sc", d:-2, safe:true, r:"Safe, but people came to hear a plan, not caution."}
       ]},
+    { q:"The Asset Forfeiture Bill has been stuck in the house for ten years. If you are elected, what will you do with it?", vo:"b9_q3b",
+      opts:[
+        {t:"I will see it through until it passes. Stolen wealth must go back to the people.", vo:"b9_q3b_a", d:+8, e:+6, r:"The public gallery applauds. Several coalition members suddenly get busy with their phones."},
+        {t:"That is the house's business. The vice president should not interfere.", vo:"b9_q3b_b", d:-6, safe:true, flag:"lunak_aset", r:"The coalition relaxes. The bill can sleep for another ten years."},
+        {t:"The Round Table's wealth is the first thing I will seize!", vo:"b9_q3b_c", d:+2, e:+10, r:"The gallery cheers, but a vice president has no power to seize anything."}
+      ],
+      sulit:[
+        {t:"I will see that bill through, and the corrupt will pay back the treasury.", vo:"b9_q3b_sa", d:+8, e:+6, r:"The public gallery applauds. Several coalition members suddenly get busy with their phones."},
+        {t:"I leave the discussion entirely to the honorable house.", vo:"b9_q3b_sb", d:-6, safe:true, flag:"lunak_aset", r:"The coalition relaxes. The bill can sleep for another ten years."},
+        {t:"Ten years stuck means someone is afraid of having their wealth counted.", vo:"b9_q3b_sc", d:+4, e:+8, r:"The gallery cheers. Several members pretend not to hear."}
+      ]},
     { q:"The leadership reads a message from the Palace: the vice president does not give speeches without a script approved by the President. Do you agree?", vo:"b9_q4",
       opts:[
         {t:"I'll be loyal to the office, but I'll still write my own speeches.", vo:"b9_q4_a", d:+8, e:+6, r:"The Palace envoy in the gallery closes his folder and leaves the room."},
@@ -905,6 +987,7 @@ async function bab7(){
       ["Longer sentences", "Support has a price", "The final decision is yours"], false) });
   gavel(3);
   await say("Chair of the Session", "The plenary session is open with one item on the agenda: the public hearing for vice presidential candidates. The candidate may come forward.", $("ketua"), {vo:"b9_ketua0", folder:"ketua"});
+  await say("Chair of the Session", "By decision of the assembly, this seat must be filled within sixty days of the resignation. Today is the last day.", $("ketua"), {vo:"b9_ketua_60", folder:"ketua"});
   S.rec = true;
   const F = {...FORUMS.sidang, who:"Chair of the Session", node:"ketua", folder:"ketua", hero:"heroS", prompt:"Answer before the house",
     timeout:{who:"Coalition Member", node:"anggota", folder:"anggota", vo:"b9_potong", text:"Chair, this candidate has no answer!",

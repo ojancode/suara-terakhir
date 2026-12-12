@@ -28,7 +28,8 @@ const PROMISES = {
   politik_bersih:   "membersihkan politik dalam lima tahun",
   bukti_pendengung: "membuktikan siapa yang membayar para pendengung",
   mundur:           "mundur dari dewan jika revisi disahkan",
-  rev_gagal:        "menggagalkan revisi undang-undang"
+  rev_gagal:        "menggagalkan revisi undang-undang",
+  mobil_dinas:      "mengembalikan mobil dinas dan mengajak semua pejabat ikut"
 };
 // Kalimat penelepon yang menagih setiap janji (Bab 6). VO: b8_tagih_<id>_l / _p
 const TAGIH = {
@@ -41,7 +42,8 @@ const TAGIH = {
   politik_bersih:   "{P} berjanji membersihkan politik dalam lima tahun. Malam ini justru {P} yang akan ditangkap.",
   bukti_pendengung: "{P} berjanji membuktikan siapa yang membayar para pendengung. Mana buktinya?",
   mundur:           "{P} berjanji mundur jika revisi itu disahkan. Revisinya disahkan minggu lalu, tetapi {P} masih duduk di dewan.",
-  rev_gagal:        "{P} berjanji revisi itu tidak akan lolos. Minggu lalu, revisinya disahkan."
+  rev_gagal:        "{P} berjanji revisi itu tidak akan lolos. Minggu lalu, revisinya disahkan.",
+  mobil_dinas:      "{P} dulu berjanji semua pejabat ikut mengembalikan mobil dinas. Yang kembali hanya mobil {P} sendiri."
 };
 const SAFE_OFFER = 7; // jawaban aman sebanyak ini membuat Pak Darsono menawarkan kursi (akhir tersembunyi)
 
@@ -61,6 +63,7 @@ async function prolog(){
     after: brief("Cara Bermain", "", "Ketik pidatomu dengan tepat. Tidak ada batas waktu.", ["Huruf kapital harus sama", "Tanda baca harus sama"], false) });
   // skipping the tutorial also skips speed calibration: assume ~36 words per minute (same as the name-card checkbox)
   if (pick === "alt"){ S.cps = 3; return; }
+  berita(["Tunjangan rumah anggota dewan naik menjadi Rp50 juta per bulan", "Korban banjir tahun lalu masih tinggal di hunian sementara", "Mahasiswa menolak kenaikan tunjangan dewan"]);
   await say("Pembawa Acara", "Kepada anggota dewan termuda, dipersilakan naik ke podium untuk mengucapkan sumpah jabatan.", null, {vo:"mc_panggil"});
   flashes(3);
   await wait(400);
@@ -73,6 +76,8 @@ async function prolog(){
   applause(3.5); flashes(5);
   await wait(2000);
   await say("Pejabat Lain", "(tertawa kecil) Politik yang jujur? Lucu sekali.", null, {vo:"tertawa", folder:"pejabat"});
+  await wait(800);
+  await say("Pejabat Lain", "Santai saja. Tunjangan rumah kita naik bulan ini, lima puluh juta sebulan. Selamat datang di gedung ini.", null, {vo:"pejabat_tunjangan", folder:"pejabat"});
   await wait(1400);
   await say("Pak Darsono", "Di sini, yang bersuara paling keras biasanya paling cepat hilang. Saya hanya mengingatkan, Nak. Politik itu bukan soal benar atau salah, tetapi soal siapa yang bertahan.", null, {vo:"prolog", folder:"darsono"});
   await wait(1800);
@@ -130,6 +135,17 @@ function bab1Data(){
         {t:"Kelihatannya dari pembalakan liar. Kami akan selidiki.", vo:"b1_q4_sb", d:+4, r:"Masuk akal, tetapi tanpa bukti, kalimat itu mudah dibantah."},
         {t:"Saya tahu siapa pemiliknya. Besok namanya saya sebut.", vo:"b1_q4_sc", d:+2, promise:"nama_kayu", r:"Wartawan lain langsung mengerubungi. Kalau besok tidak ada nama, kamu akan dicap pembohong."}
       ]},
+    { q:"Gubernur minta banjir ini jadi bencana nasional, tetapi pemerintah pusat menolak dan menyebutnya cukup bencana daerah. Bagaimana sikap {P}?", vo:"b1_q4b",
+      opts:[
+        {t:"Status itu menentukan besar bantuan. Saya akan desak dewan menetapkannya minggu ini.", vo:"b1_q4b_a", d:+10, r:"Nadia mencatat cepat. Di belakangnya, warga mulai meneriakkan kata: nasional."},
+        {t:"Status tidak penting, yang penting kita kerja saja.", vo:"b1_q4b_b", d:-6, safe:true, r:"Kedengarannya rendah hati, tetapi tanpa status itu bantuan pusat tidak akan turun."},
+        {t:"Pusat menolak karena uangnya sudah habis untuk proyek mercusuar.", vo:"b1_q4b_c", d:+3, e:+8, r:"Warga bersorak. Di ibu kota, kalimat itu dicatat dengan tinta merah."}
+      ],
+      sulit:[
+        {t:"Tanpa status bencana nasional, bantuan pusat tidak turun. Saya akan desak dewan minggu ini.", vo:"b1_q4b_sa", d:+10, r:"Nadia mencatat cepat. Di belakangnya, warga mulai meneriakkan kata: nasional."},
+        {t:"Soal status, biar pemerintah pusat yang memutuskan dengan bijak.", vo:"b1_q4b_sb", d:-6, safe:true, r:"Kedengarannya rendah hati, tetapi tanpa status itu bantuan pusat tidak akan turun."},
+        {t:"Kalau ini bukan bencana nasional, saya ingin tahu bencana nasional itu seperti apa.", vo:"b1_q4b_sc", d:+6, e:+4, r:"Kalimat itu dipotong dan dibagikan ribuan kali dalam semalam."}
+      ]},
     { q:"Apa pesan {P} untuk warga yang kehilangan rumah malam ini?", vo:"b1_q5",
       opts:[
         {t:"Saya tidak akan berhenti sampai kalian punya rumah lagi.", vo:"b1_q5_a", d:+12, r:"Hening sejenak. Kemudian seseorang mulai bertepuk tangan."},
@@ -182,10 +198,10 @@ async function bab2(){
   const F = {...FORUMS.sosmed, who:"Warganet", folder:"warga", hero:"heroPk", prompt:"Balas komentar ini",
     timeout:{line:"Komentar itu tenggelam tanpa jawaban. Diammu dianggap sebagai jawaban.", d:-6}};
   const data = bab2Data();
-  await runForum(data.slice(0, 2), F);
+  await runForum(data.slice(0, 3), F);
   await say("Narator", "Sebuah pesan masuk dari nomor yang tidak dikenal. Pengirimnya mengaku bernama Laras, pegawai Kementerian Sosial.", null, {vo:"b2_n2"});
   await say("Bu Laras", "Saya tidak bisa bicara lama. Saya kirimkan satu dokumen. Baca baik-baik, lalu tandai bagian yang paling penting.", null, {vo:"b2_laras1", folder:"laras"});
-  await runForum(data.slice(2), F);
+  await runForum(data.slice(3), F);
   await say("Narator", "Tiga hari kemudian, Menteri Sosial dicopot. Bantuan cair sebagian, tetapi tidak ada satu pun anggota Meja Bundar yang tersentuh.", null, {vo:"b2_n3"});
   await say("Bu Laras", "Satu lagi. Izin impor beras tahun ini hanya dipegang satu perusahaan. Komisarisnya Haryo Darsono, adik kandung Pak Darsono.", null, {vo:"b2_laras2", folder:"laras"});
   S.ev.add("impor");
@@ -196,7 +212,7 @@ async function bab2(){
     {tag:"p", cls:"story", text:"Minyak goreng menghilang dari pasar. Sebuah siniar populer, Ngobrol Jujur, mengundangmu untuk bicara."}],
     after: brief("Forum Baru", "Siniar Ngobrol Jujur", "Obrolannya panjang dan santai. Waktumu lebih longgar, tetapi ketelitian lebih penting: kalimat yang berantakan terdengar tidak meyakinkan.",
       ["Ketelitian lebih penting daripada kecepatan", "Hati-hati dengan janji"]) });
-  berita(["Izin impor beras tunggal dipegang PT Bundar Pangan Sejahtera, komisaris Haryo Darsono", "Harga beras naik tiga kali dalam sebulan", "Minyak goreng menghilang dari pasar di Sendaru"]);
+  berita(["Izin impor beras tunggal dipegang PT Bundar Pangan Sejahtera, komisaris Haryo Darsono", "Harga beras naik tiga kali dalam sebulan", "Minyak goreng menghilang dari pasar di Sendaru", "Minimarket di 40 desa diminta tutup demi gerai koperasi desa"]);
   await say("Dimas · Ngobrol Jujur", "Selamat datang di Ngobrol Jujur. Hari ini kita kedatangan wakil rakyat yang videonya sedang ramai. Santai saja, ya. Di sini kita bicara jujur.", $("dimas"), {vo:"b3_dimas0", folder:"dimas"});
   const P = {...FORUMS.siniar, who:"Dimas · Ngobrol Jujur", node:"dimas", folder:"dimas", hero:"heroPod", prompt:"Jawab pertanyaan Dimas",
     timeout:{line:"Hening terlalu lama. Dimas tertawa canggung dan mengganti topik.", d:-6}};
@@ -292,6 +308,17 @@ function bab2Data(){
         {t:"Mungkin data pusat dan daerah belum cocok.", vo:"b2_q2_sb", d:-2, safe:true, r:"Terdengar masuk akal, tetapi juga terdengar seperti mencari alasan untuk kementerian."},
         {t:"Kalau angkanya benar, tunjukkan daftar penerimanya hari ini.", vo:"b2_q2_sc", d:+6, e:+12, r:"Tantangan yang tajam. Kementerian tidak menjawab, tetapi mereka mendengarnya."}
       ]},
+    { who:"@ayah_dafa", q:"Anak saya dan dua puluh temannya keracunan makan gratis di sekolah. Katanya programnya diawasi ketat. Siapa yang bertanggung jawab, {p}?", vo:"b2_q2b",
+      opts:[
+        {t:"Dapurnya harus diaudit, dan hasilnya dibuka ke semua orang tua.", vo:"b2_q2b_a", d:+10, e:+4, r:"Ratusan orang tua membagikan balasanmu. Beberapa mengunggah foto nampan makan anak mereka."},
+        {t:"Programnya bagus. Ini mungkin cuma kasus sial.", vo:"b2_q2b_b", d:-8, safe:true, r:"\"Sial?\" Komentar itu dibalas foto anak-anak yang terbaring di puskesmas."},
+        {t:"Hentikan saja programnya, uangnya pakai untuk yang lain!", vo:"b2_q2b_c", d:-2, r:"Orang tua yang anaknya terbantu makan siang gratis ikut marah kepadamu."}
+      ],
+      sulit:[
+        {t:"Setiap dapur penyedia harus diaudit, dan hasilnya dibuka ke orang tua.", vo:"b2_q2b_sa", d:+10, e:+4, r:"Ratusan orang tua membagikan balasanmu. Beberapa mengunggah foto nampan makan anak mereka."},
+        {t:"Kita tunggu hasil pemeriksaan dinas dulu, jangan saling menyalahkan.", vo:"b2_q2b_sb", d:-6, safe:true, r:"Balasan pertama di bawahnya: kami sudah menunggu sejak anak kami dirawat."},
+        {t:"Program makan gratis jangan jadi proyek bagi-bagi dapur untuk orang dekat.", vo:"b2_q2b_sc", d:+4, e:+8, r:"Tuduhan itu disukai ribuan orang. Beberapa pemilik dapur mendadak mengunci akunnya."}
+      ]},
     { who:"Dokumen dari Bu Laras", q:"Laporan Penyaluran Bantuan Sosial, Kecamatan Muara Hilir. Bagian mana yang paling penting?", silent:true, noTimer:true, feed:false, node:null,
       prompt:"Tandai bagian terpenting dari dokumen", hint:"Ketik baris yang menurutmu paling penting, lalu tekan Enter.",
       opts:[
@@ -333,6 +360,17 @@ function bab3Data(){
         {t:"Coba tunjukkan hitungannya. Subsidi sebesar itu pasti ada yang membayar.", vo:"b3_q3_sa", d:+10, r:"Seorang ekonom membagikan klipmu sambil menulis: akhirnya ada yang bertanya."},
         {t:"Kalau bisa, bagus. Asal hitungannya masuk akal, saya dukung.", vo:"b3_q3_sb", d:+2, safe:true, r:"Sikap yang sopan. Namun, Bram memakainya sebagai dukungan untuk janjinya."},
         {t:"Harga empat ribu pun bisa, asal mafia impornya kita sikat.", vo:"b3_q3_sc", d:+3, e:+8, promise:"beras_murah", r:"Pendengar bersorak. Kamu baru saja ikut perang janji."}
+      ]},
+    { q:"Mahasiswa turun ke jalan dengan tagar #SendaruBangkrut. Anggaran sekolah dipangkas, tetapi mobil dinas baru tetap dibeli. {P} di pihak mana?", vo:"b3_q3b",
+      opts:[
+        {t:"Saya di pihak mereka. Pangkas fasilitas pejabat dulu, baru minta rakyat berhemat.", vo:"b3_q3b_a", d:+10, e:+6, r:"Dimas memukul meja sambil tertawa. \"Ini klip yang akan dipotong semua orang.\""},
+        {t:"Efisiensi itu perlu, dan kita semua harus ikut berhemat.", vo:"b3_q3b_b", d:-6, safe:true, r:"Kolom komentar siaran langsung bertanya: kita itu siapa?"},
+        {t:"Mobil dinas saya kembalikan besok, dan semua pejabat harus ikut!", vo:"b3_q3b_c", d:+3, promise:"mobil_dinas", r:"Pendengar bersorak. Namun, kamu baru saja berjanji atas nama orang lain."}
+      ],
+      sulit:[
+        {t:"Kalau mau berhemat, mulai dari fasilitas pejabat, bukan dari anggaran sekolah.", vo:"b3_q3b_sa", d:+10, e:+6, r:"Dimas memukul meja sambil tertawa. \"Ini klip yang akan dipotong semua orang.\""},
+        {t:"Tuntutan mahasiswa saya dengar, tetapi efisiensi tetap harus jalan.", vo:"b3_q3b_sb", d:-4, safe:true, r:"Terdengar seimbang, tetapi mahasiswa mendengarnya sebagai penolakan yang sopan."},
+        {t:"Besok mobil dinas saya kembalikan, dan semua pejabat akan saya ajak ikut.", vo:"b3_q3b_sc", d:+3, promise:"mobil_dinas", r:"Pendengar bersorak. Namun, kamu baru saja berjanji atas nama orang lain."}
       ]},
     { q:"Terakhir, {P}. Banyak anak muda bilang politik itu kotor dan percuma. Apa yang ingin {P} sampaikan kepada mereka?", vo:"b3_q4",
       opts:[
@@ -508,6 +546,17 @@ function bab6Data(){
         {need:"satelit", t:"Lihat citra satelit ini. Di situ kelihatan siapa yang membakar hutan kita.", vo:"b6_q4_x1", d:+12, e:+6, r:"Citra satelit itu ditampilkan di layar. Hendra meminta jeda iklan."},
         {need:"kayu", t:"Nomor di kayu banjir itu cocok dengan izin tebang perusahaan sawit tadi.", vo:"b6_q4_x2", d:+12, e:+6, r:"Foto kayu bernomor itu memenuhi layar. Hendra meminta jeda iklan."}
       ]},
+    { q:"Kabarnya revisi ini akan disahkan dalam rapat tengah malam, tanpa naskah yang bisa dibaca publik. Apa yang akan {P} lakukan?", vo:"b6_q4b",
+      opts:[
+        {t:"Drafnya saya unggah malam ini, supaya rakyat bisa membacanya sendiri.", vo:"b6_q4b_a", d:+10, e:+8, r:"Rina menahan senyum. Hendra langsung mengetik sesuatu di ponselnya."},
+        {t:"Itu jadwal pimpinan dewan. Saya ikut saja.", vo:"b6_q4b_b", d:-6, safe:true, r:"Hendra mengangguk puas. Penonton di studio tidak."},
+        {t:"Saya akan tidur di ruang sidang, supaya rapatnya tidak bisa diam-diam.", vo:"b6_q4b_c", d:+4, e:+4, r:"Penonton tertawa dan bertepuk tangan. Hendra menyebutnya aksi panggung."}
+      ],
+      sulit:[
+        {t:"Malam ini drafnya saya unggah, supaya rakyat bisa membaca sebelum palu diketuk.", vo:"b6_q4b_sa", d:+10, e:+8, r:"Rina menahan senyum. Hendra langsung mengetik sesuatu di ponselnya."},
+        {t:"Jadwal sidang memang wewenang pimpinan, saya menghormatinya.", vo:"b6_q4b_sb", d:-6, safe:true, r:"Hendra mengangguk puas. Penonton di studio tidak."},
+        {t:"Undang-undang yang takut dibaca rakyat pasti punya pasal yang memalukan.", vo:"b6_q4b_sc", d:+6, e:+6, r:"Kalimat itu menjadi judul di semua portal berita sebelum debat selesai."}
+      ]},
     { q:"Pernyataan penutup, satu kalimat saja, {P}.", vo:"b6_q5",
       opts:[
         {t:"Lembaga Antikorupsi itu milik rakyat. Rakyat berhak menjaganya.", vo:"b6_q5_a", d:+10, r:"Lampu studio meredup. Kalimat itu menutup debat malam ini."},
@@ -602,6 +651,17 @@ function bab7Data(){
       ],
       extra:[
         {need:"impor", t:"Komisaris pemegang izin impor tunggal itu Haryo Darsono. Adik kandung Bapak sendiri.", vo:"b7_q3_x", d:+14, e:+10, r:"Senyum Pak Darsono menghilang. Untuk pertama kalinya, ia tidak punya jawaban."}
+      ]},
+    { q:"Pimpinan mengumumkan bahwa Mahkamah Kehormatan yang akan memeriksa Saudara baru dilantik tadi pagi. Salah satunya mantan anggota fraksi koalisi. Saudara keberatan?", vo:"b7_q3b",
+      opts:[
+        {t:"Saya keberatan. Hakim yang kemarin duduk di kursi koalisi tidak bisa menilai saya hari ini.", vo:"b7_q3b_a", d:+8, e:+6, r:"Ketua mengetuk palu, tetapi keberatanmu sudah tercatat dalam risalah."},
+        {t:"Saya percaya pada semua hakim yang dilantik.", vo:"b7_q3b_b", d:-6, safe:true, r:"Kursi koalisi mengangguk puas. Kamu baru saja menerima wasit dari tim lawan."},
+        {t:"Pelantikan sekilat itu sudah menjawab siapa yang takut pada sidang ini.", vo:"b7_q3b_c", d:+3, e:+10, r:"Ruang sidang riuh. Beberapa anggota dewan menahan tawa."}
+      ],
+      sulit:[
+        {t:"Saya keberatan. Mantan anggota fraksi koalisi tidak bisa menjadi hakim atas saya.", vo:"b7_q3b_sa", d:+8, e:+6, r:"Ketua mengetuk palu, tetapi keberatanmu sudah tercatat dalam risalah."},
+        {t:"Saya tidak keberatan, siapa pun hakimnya saya hormati.", vo:"b7_q3b_sb", d:-6, safe:true, r:"Kursi koalisi mengangguk puas. Kamu baru saja menerima wasit dari tim lawan."},
+        {t:"Hakim yang dilantik dalam semalam sebaiknya juga diperiksa dalam semalam.", vo:"b7_q3b_sc", d:+3, e:+10, r:"Ruang sidang riuh. Beberapa anggota dewan menahan tawa."}
       ]},
     { q:"Waktu Saudara hampir habis. Apa yang Saudara minta dari sidang ini?", vo:"b7_q4",
       opts:[
@@ -698,6 +758,17 @@ function bab8Sosmed(){
         {t:"Saling jaga, tetap damai. Kalau ada yang memancing, jangan diladeni.", vo:"b8_q1_sa", d:+10, r:"Pesan itu dibacakan lewat pengeras suara di depan gedung dewan."},
         {t:"Kalian berhak bersuara. Asal tetap selamat, dan pulang sebelum terlalu malam.", vo:"b8_q1_sb", d:+4, r:"Pesan yang peduli. Sebagian mahasiswa pulang, sebagian bertahan."},
         {t:"Bertahanlah di sana sampai tuntutan kita dipenuhi.", vo:"b8_q1_sc", d:+2, e:+8, r:"Mereka bertahan. Malam makin panjang, dan aparat makin banyak."}
+      ]},
+    { who:"@warga.pesisir", q:"Teman saya cuma berkomentar di siaran ini, lalu ponselnya diretas dan semua pesannya bocor. Apa kami juga disadap?", vo:"b8_q2b",
+      opts:[
+        {t:"Bisa jadi. Karena itu simpan bukti, dan jangan bersuara sendirian.", vo:"b8_q2b_a", d:+8, r:"Pesan itu dibagikan sebagai panduan. Ribuan orang mulai bersuara bersama-sama."},
+        {t:"Tidak usah khawatir, tidak ada yang menyadap kalian.", vo:"b8_q2b_b", d:-6, safe:true, r:"Satu jam kemudian, rekaman sadapan lain bocor. Balasanmu dijadikan bahan olok-olok."},
+        {t:"Matikan ponsel kalian dan turun ke jalan malam ini!", vo:"b8_q2b_c", d:-2, e:+8, r:"Seruan itu dipotong dan disebut sebagai ajakan rusuh."}
+      ],
+      sulit:[
+        {t:"Bisa jadi. Simpan semua bukti, dan bersuaralah bersama-sama, jangan sendirian.", vo:"b8_q2b_sa", d:+8, r:"Pesan itu dibagikan sebagai panduan. Ribuan orang mulai bersuara bersama-sama."},
+        {t:"Saya tidak bisa menjamin apa pun, tetapi saya yakin kalian aman.", vo:"b8_q2b_sb", d:-4, safe:true, r:"Satu jam kemudian, rekaman sadapan lain bocor. Balasanmu dijadikan bahan olok-olok."},
+        {t:"Kalau mereka menyadap semua orang, berarti mereka takut pada semua orang.", vo:"b8_q2b_sc", d:+6, e:+4, r:"Kalimat itu menjadi tagar dalam sepuluh menit."}
       ]},
     { who:"@akun_tanpa_nama", hot:true, q:"Siaran ini rekayasa! Dia hanya ingin terlihat seperti pahlawan sebelum ditangkap.", vo:"b8_q2",
       opts:[
@@ -854,6 +925,17 @@ function bab9Data(){
         {t:"Tunjangan itu gagasan bagus. Saya akan menambah jumlahnya kalau terpilih.", vo:"b9_q3_sb", d:-6, flag:"lunak_janji", r:"Bram tersenyum lebar. Kamu baru saja ikut dalam lelangnya."},
         {t:"Saya tidak akan berjanji apa pun hari ini, supaya tidak ada yang perlu ditagih.", vo:"b9_q3_sc", d:-2, safe:true, r:"Aman, tetapi warga datang untuk mendengar rencana, bukan kehati-hatian."}
       ]},
+    { q:"Rancangan Undang-Undang Perampasan Aset sudah sepuluh tahun tertahan di dewan. Kalau terpilih, apa yang akan Saudara lakukan?", vo:"b9_q3b",
+      opts:[
+        {t:"Saya kawal sampai disahkan. Harta hasil korupsi harus kembali ke rakyat.", vo:"b9_q3b_a", d:+8, e:+6, r:"Balkon pengunjung bertepuk tangan. Beberapa kursi koalisi mendadak sibuk dengan ponselnya."},
+        {t:"Itu wewenang dewan. Wakil presiden tidak perlu ikut campur.", vo:"b9_q3b_b", d:-6, safe:true, flag:"lunak_aset", r:"Kursi koalisi lega. Rancangan itu bisa tidur sepuluh tahun lagi."},
+        {t:"Harta Meja Bundar yang pertama saya sita!", vo:"b9_q3b_c", d:+2, e:+10, r:"Balkon bersorak, tetapi wakil presiden tidak punya wewenang menyita apa pun."}
+      ],
+      sulit:[
+        {t:"Rancangan itu saya kawal sampai disahkan, dan harta koruptor kembali ke kas negara.", vo:"b9_q3b_sa", d:+8, e:+6, r:"Balkon pengunjung bertepuk tangan. Beberapa kursi koalisi mendadak sibuk dengan ponselnya."},
+        {t:"Pembahasannya saya serahkan sepenuhnya kepada dewan yang terhormat.", vo:"b9_q3b_sb", d:-6, safe:true, flag:"lunak_aset", r:"Kursi koalisi lega. Rancangan itu bisa tidur sepuluh tahun lagi."},
+        {t:"Sepuluh tahun tertahan berarti ada yang takut hartanya dihitung.", vo:"b9_q3b_sc", d:+4, e:+8, r:"Balkon bersorak. Beberapa anggota dewan pura-pura tidak mendengar."}
+      ]},
     { q:"Pimpinan membacakan pesan dari Istana: wakil presiden tidak berpidato tanpa naskah yang disetujui Presiden. Saudara bersedia?", vo:"b9_q4",
       opts:[
         {t:"Saya setia pada jabatan itu, tetapi naskah saya tetap saya tulis sendiri.", vo:"b9_q4_a", d:+8, e:+6, r:"Utusan Istana di balkon menutup mapnya dan keluar ruangan."},
@@ -903,6 +985,7 @@ async function bab7(){
       ["Kalimat lebih panjang", "Dukungan punya harga", "Keputusan terakhir di tanganmu"], false) });
   gavel(3);
   await say("Ketua Sidang", "Rapat paripurna dibuka dengan satu agenda: uji publik calon wakil presiden. Saudara calon, silakan maju.", $("ketua"), {vo:"b9_ketua0", folder:"ketua"});
+  await say("Ketua Sidang", "Sesuai keputusan majelis, kursi ini harus terisi dalam enam puluh hari sejak pengunduran diri. Hari ini hari terakhir.", $("ketua"), {vo:"b9_ketua_60", folder:"ketua"});
   S.rec = true;
   const F = {...FORUMS.sidang, who:"Ketua Sidang", node:"ketua", folder:"ketua", hero:"heroS", prompt:"Jawab di depan sidang",
     timeout:{who:"Anggota Koalisi", node:"anggota", folder:"anggota", vo:"b9_potong", text:"Ketua, calon ini tidak punya jawaban!",
