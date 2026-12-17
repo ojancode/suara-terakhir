@@ -209,6 +209,16 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #stHall .p.back .h{background:#14100d;box-shadow:inset 0 3px 4px rgba(255,206,134,.16)}
 #stHall .p.back .b{background:#0e0b09;box-shadow:inset 0 3px 5px rgba(255,206,134,.08)}
 @media (max-width:600px){#stHall .p:not(.back),#stHall .hl-podium{scale:.72;transform-origin:bottom center}#stHall .hl-podium{bottom:3%}}
+/* hall as a pop-up paper card: every set piece is a cut sheet standing at its own depth and casting a soft shadow on
+   the sheet behind it, and the whole stage carries a paper grain. On entering
+   the hall the sheets stand up one after another, back to front (popUpHall), then the cast walks in. */
+#stHall > :is(.hl-ribs,.hl-win,.hl-wall,.hl-pil,.hl-emblem,.hl-foto,.hl-flag,.hl-rod,.hl-dais,.hl-podium,.hl-rail,.kipas,.hl-boom),
+#stHall > .p{filter:drop-shadow(0 5px 4px rgba(4,3,2,.55))}
+#scene.hall #paper{display:block}
+#stHall.folded > :not(.p,.flash,.hl-sky,.hl-ribs,.hl-win,.hl-floor,.hl-carpet){visibility:hidden}
+#paper{display:none;position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:overlay;opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .55 0 0 0 0 .45 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .33 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E")}
 .p .buku{position:absolute;top:34px;left:-9px;width:17px;height:22px;background:#7a1f1f;border-left:3px solid #4c1111;border-radius:1px 2px 2px 1px;box-shadow:1px 2px 4px rgba(0,0,0,.5)}
 .p .tally{position:absolute;top:6px;left:26px;width:5px;height:5px;border-radius:50%;background:#e23b3b;box-shadow:0 0 6px 2px rgba(226,59,59,.6)}
 .flash{position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(#fff 0,rgba(255,255,255,.6) 25%,transparent 70%);opacity:0;pointer-events:none}
@@ -902,6 +912,7 @@ html[lang=en] .overlay.chapter .headline::before{content:"SENDARU NEWS \00B7  SP
   </div>
   <div id="rain"></div>
   <div id="vig" aria-hidden="true"></div>
+  <div id="paper" aria-hidden="true"></div>
   <div id="haze" aria-hidden="true"></div>
   <div id="feed" aria-label="Kolom komentar"><div class="feed-head"><span class="dot"></span>Kolom komentar</div><div id="feedList" aria-live="polite"></div></div>
   <div class="ticker hidden" id="newsBar" aria-hidden="true"><span class="tag" id="newsTag"></span><div class="track"><div class="run" id="newsRun"></div></div></div>
@@ -1599,6 +1610,31 @@ function buildHall(){
   el(st, "abs hl-boom", "transform:translateZ(100px)", "<i></i>");
   addFlashes(st, [[80, 30], [88, 26], [6, 28], [14, 34]]);
 }
+// Pop-up card: the hall's set pieces lie folded flat and stand up on their bottom edge, back to front, like the
+// layers of a pop-up card as it opens. The cast is not folded: it walks in afterwards (stageWait / stageEnter).
+function popUpHall(){
+  const st = $("stHall");
+  if (!st || !st.classList.contains("folded")) return 0;
+  st.classList.remove("folded");
+  if (calm() || !$("scene").classList.contains("hall")) return 0;
+  // the backdrop and the floor are the card itself and never fold; light only fades in
+  const pieces = [...st.children].filter(e => !e.matches(".p,.flash,.hl-sky,.hl-ribs,.hl-win,.hl-floor,.hl-carpet"));
+  const zOf = e => parseFloat((e.style.transform.match(/translateZ\((-?[\d.]+)px\)/) || [])[1] || 0);
+  const zs = pieces.map(zOf), lo = Math.min(...zs), hi = Math.max(...zs);
+  pieces.forEach((e, i) => {
+    const base = e.style.transform || "none";
+    const delay = 120 + (zs[i] - lo) / (hi - lo || 1) * 900;
+    if (e.matches(".hl-spot,.hl-pool")){ e.animate([{opacity: 0}, {opacity: 1}], {duration: 600, delay: delay + 300, fill: "backwards"}); return; }
+    const origin = /scale/.test(base) ? getComputedStyle(e).transformOrigin : "50% 100%";
+    e.animate([
+      {transform: `${base} rotateX(-88deg)`, transformOrigin: origin, opacity: 0},
+      {transform: `${base} rotateX(-88deg)`, transformOrigin: origin, opacity: 1, offset: .01},
+      {transform: `${base} rotateX(7deg)`, transformOrigin: origin, offset: .72},
+      {transform: base, transformOrigin: origin}
+    ], {duration: 700, delay, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards"});
+  });
+  return 1500;
+}
 function buildFlood(){
   const st = $("stFlood");
   const R = (a, b) => a + Math.random() * (b - a);
@@ -1680,6 +1716,7 @@ function setT(p, translate, opacity, dur = 0, delay = 0){
 }
 // before the opening card closes: everyone waits off their marks
 function stageWait(){
+  $("stHall").classList.remove("folded");
   document.querySelectorAll("#world .stage").forEach(s => { delete s.dataset.out; stageReset(s); });
   S.enterPending = !calm();
   if (!S.enterPending) return;
@@ -1697,6 +1734,11 @@ function stageWait(){
 function stageEnter(){
   if (!S.enterPending) return; S.enterPending = false;
   const st = liveStage(); if (!st) return;
+  // a folded pop-up set stands up first, then the cast walks onto it
+  const lag = popUpHall();
+  if (lag) setTimeout(() => walkOn(st), lag); else walkOn(st);
+}
+function walkOn(st){
   sfx("langkah", .25, {delay:.2});
   stageRoles(st).forEach(({p, role}) => {
     if (role === "hero"){ setT(p, "0 0", "1", 1, 0); p.classList.add("walking"); }
@@ -2189,7 +2231,8 @@ const NEWS = [
     ["Di Bab 7, jawaban menerima pencalonan kini menyebut Papua sebagai prioritas pertama wakil presiden, dan ending Kursi Kedua serta Ban Serep ikut menyinggungnya.", "In Chapter 7, accepting the nomination now names Papua as the vice president's first priority, and the Second Seat and Spare Tire endings follow up on it."],
     ["Kejutan baru: teleponmu ternyata disadap. Di Bab 5, Pak Darsono mengutip percakapan pribadimu dengan Bu Laras, dan kamu bisa membongkarnya di depan sidang.", "A new twist: your phone has been tapped. In Chapter 5, Mr. Darsono quotes your private call with Ms. Laras, and you can expose it in front of the chamber."],
     ["Bukti baru di Bab 6: rekaman perintah sadapan dari perwira yang membelot, yang membuka jawaban terkuat saat Pak Darsono menelepon.", "New evidence in Chapter 6: a recorded wiretap order from a defecting officer, which unlocks the strongest answer when Mr. Darsono calls."],
-    ["Bahasa lebih ringan: kata-kata sulit seperti konsesi, risalah, paripurna, dan pemakzulan diganti dengan kata sehari-hari, supaya pemain mulai 13 tahun bisa ikut menikmati.", "Lighter Indonesian: hard words in the Indonesian version were swapped for everyday ones so players from age 13 can follow along."]]},
+    ["Bahasa lebih ringan: kata-kata sulit seperti konsesi, risalah, paripurna, dan pemakzulan diganti dengan kata sehari-hari, supaya pemain mulai 13 tahun bisa ikut menikmati.", "Lighter Indonesian: hard words in the Indonesian version were swapped for everyday ones so players from age 13 can follow along."],
+    ["Ruang sidang kini seperti kartu pop-up kertas: dekorasinya berdiri satu per satu saat bab dimulai.", "The assembly hall now looks like a paper pop-up card: its set stands up piece by piece as a chapter begins."]]},
   { ver:"v1.7", theme:["Pilihan dan Petunjuk", "Choices and Hints"], date:["11 Desember 2026", "11 December 2026"], items:[
     ["Pengaturan baru: Pilih tanpa mengetik. Ketuk atau klik jawaban untuk langsung mengirimnya. Permainan yang memakai ini tidak masuk papan skor.", "New setting: Choose without typing. Tap or click an answer to send it right away. A game that uses it does not go on the leaderboard."],
     ["Akhir bab kini menampilkan dua jawaban yang paling mengubah kepercayaan.", "Each chapter end now shows the two answers that moved trust the most."],
@@ -2935,6 +2978,7 @@ function chapterStart(n, title, scene, extra, track){
   setScene(scene, extra); music(track);
   if (scene === "sidang" || scene === "hall") sfx("palu", .45, {delay:.4});
   stageWait();
+  if (scene === "hall" && S.enterPending) $("stHall").classList.add("folded");
   // saved before the cool-down, so continuing a chapter applies it only once
   saveGame(n); S.moves = [];
   if (n) logProgress("bab", {bab:n});
@@ -2961,6 +3005,7 @@ async function switchScene(scene, extra, track){
   berita(null);
   setScene(scene, extra); music(track);
   stageWait();
+  if (scene === "hall" && S.enterPending) $("stHall").classList.add("folded");
 }
 // from: trust at the start of the chapter, to show how much this chapter moved it
 function metersHTML(from = null){
